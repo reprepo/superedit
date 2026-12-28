@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Superedit – Super Metroid -kenttäeditori</title>
+<link rel="stylesheet" href="/staattinen/tyyli.css">
+</head>
+<body>
+<header id="ylapalkki">
+  <span class="logo">SUPEREDIT</span>
+  <label>Huone <select id="huonevalinta" title="Valitse muokattava huone"></select></label>
+  <span id="muuttunut" title="Tallentamattomia muutoksia" hidden>●</span>
+  <button id="tallenna" title="Tallenna huone .txt-tiedostoon (Ctrl+S)">Tallenna</button>
+  <button id="kumoa" title="Kumoa (Ctrl+Z)">↶ Kumoa</button>
+  <button id="uudelleen" title="Tee uudelleen (Ctrl+Y)">↷ Tee uudelleen</button>
+  <button id="kokeile" class="korostus" title="Rakentaa kokeilu-ROMin tällä huoneella ja avaa sen Snes9x:ään">▶ Kokeile pelissä</button>
+  <button id="tarkistaKaikki" title="Kääntää kaikki huoneet supermodin kääntäjällä">✔ Tarkista kaikki</button>
+  <span id="tila" class="tila"></span>
+</header>
+
+<main>
+<aside id="vasen">
+  <section>
+    <h3>Kerros</h3>
+    <div class="napit pysty" id="kerrokset">
+      <button data-kerros="kartta" title="Etuala: [kartta] (1)">1 Etuala <small>[kartta]</small></button>
+      <button data-kerros="tausta" title="Tausta: [tausta] (2)">2 Tausta <small>[tausta]</small></button>
+      <button data-kerros="leimat" title="Leimat: [leimaukset] (3)">3 Leimat <small>[leimaukset]</small></button>
+      <button data-kerros="kohteet" title="Ovet, jalustat, vihjeet, varjo, viesti (4)">4 Kohteet</button>
+    </div>
+  </section>
+  <section id="tyokaluosa">
+    <h3>Työkalu</h3>
+    <div class="napit ruudukko" id="tyokalut">
+      <button data-tyokalu="kyna" title="Kynä (B)">Kynä <small>B</small></button>
+      <button data-tyokalu="tayta" title="Täyttö (G)">Täyttö <small>G</small></button>
+      <button data-tyokalu="suorakulmio" title="Suorakulmio (R)">Suorakulmio <small>R</small></button>
+      <button data-tyokalu="pipetti" title="Pipetti (I tai hiiren oikea)">Pipetti <small>I</small></button>
+      <button data-tyokalu="kumi" title="Kumi (E)">Kumi <small>E</small></button>
+    </div>
+    <h3>Peilaus</h3>
+    <div class="napit">
+      <button id="peiliH" title="Peilaa vaakasuunnassa (H)">⇋ H</button>
+      <button id="peiliV" title="Peilaa pystysuunnassa (V)">⇵ V</button>
+    </div>
+    <div id="sivellin" class="sivellin"></div>
+  </section>
+  <section>
+    <h3>Näytä</h3>
+    <label><input type="checkbox" id="nTausta" checked> Tausta</label>
+    <label><input type="checkbox" id="nEtuala" checked> Etuala</label>
+    <label><input type="checkbox" id="nFysiikka"> Fysiikka (F)</label>
+    <label><input type="checkbox" id="nRuudukko" checked> Ruudukko</label>
+    <label><input type="checkbox" id="nKamera" checked> Kameraruutu ja HUD</label>
+    <label><input type="checkbox" id="nMitat" checked> Hyppy- ja korkeusmitat</label>
+    <label><input type="checkbox" id="nKohteet" checked> Kohteet</label>
+    <label><input type="checkbox" id="nLeimat"> Leimojen rajat</label>
+    <div id="selite" class="selite"></div>
+  </section>
+  <section>
+    <h3>Kokeile pelissä</h3>
+    <label title="Vihje näkyy valitussa paikassa (huoneet 1–8)">Vihje
+      <select id="kVihje"><option value="0">ei vihjettä</option><option value="1">1 helppo</option>
+        <option value="2">2 perustekniikka</option><option value="3">3 vaikea</option></select></label>
+    <label><input type="checkbox" id="kJalustat" checked> Jalustat näkyvissä</label>
+    <label>Aloitus <select id="kAloitus"><option value="ovi">vasemman oven edestä</option>
+      <option value="oma">merkitystä paikasta</option></select></label>
+    <button id="asetaAloitus" title="Napsauta sitten kartalta lattiaa, jolla Samus seisoo">Merkitse aloituspaikka</button>
+  </section>
+</aside>
+
+<div id="nakyma">
+  <canvas id="kangas"></canvas>
+  <div id="ohje" class="ohje">Rulla: zoom · keskinappi tai välilyönti+veto: panorointi · oikea nappi: pipetti · 0: koko huone</div>
+</div>
+
+<aside id="oikea">
+  <nav class="valilehdet" id="valilehdet">
+    <button data-vali="merkit">Merkit</button>
+    <button data-vali="laatasto">Laatasto</button>
+    <button data-vali="leimat">Leimat</button>
+    <button data-vali="asetukset">Asetukset</button>
+    <button data-vali="teksti">Teksti</button>
+  </nav>
+  <div class="vali" id="v-merkit">
+    <input id="merkkihaku" placeholder="Hae merkkiä tai laattaa…">
+    <div id="merkkilista" class="lista"></div>
+  </div>
+  <div class="vali" id="v-laatasto">
+    <div class="rivi">
+      <label>Tyyppi <select id="laattaTyyppi"></select></label>
+      <label>BTS <input id="laattaBts" value="00" size="3" maxlength="2" title="Heksaluku 00-FF (rinteen muoto, ammuttavan/pommitettavan lohkon laji)"></label>
+      <label>Zoom <select id="laatastoZoom"><option>1</option><option selected>2</option></select></label>
+    </div>
+    <div id="laattainfo" class="info">Napsauta laattaa: siitä tulee sivellin. Uusi laatta saa vapaan merkin, kun piirrät sillä.</div>
+    <div class="laatastokehys"><canvas id="laatastokangas"></canvas></div>
+  </div>
+  <div class="vali" id="v-leimat">
+    <div class="rivi">
+      <label>Kerros <select id="leimaKerros"><option value="kartta">etuala</option><option value="tausta">tausta</option></select></label>
+      <label><input type="checkbox" id="leimaH"> Peilattu (h)</label>
+    </div>
+    <div class="info">Valitse leima ja napsauta karttaa. Leiman voi siirtää vetämällä, Delete poistaa valitun, H peilaa.</div>
+    <div id="leimalista" class="lista"></div>
+    <h4>Huoneen leimaukset</h4>
+    <div id="leimauslista" class="lista pieni"></div>
+  </div>
+  <div class="vali" id="v-asetukset"><div id="asetuslomake"></div></div>
+  <div class="vali" id="v-teksti">
+    <button id="paivitaTeksti">Päivitä esikatselu</button>
+    <div id="tekstitarkistus" class="info"></div>
+    <pre id="tekstiesikatselu"></pre>
+  </div>
+</aside>
+</main>
+<footer id="alapalkki"><span id="kursori"></span><span id="varoitukset"></span></footer>
+<div id="ilmoitus" class="ilmoitus" hidden></div>
+<script type="module" src="/staattinen/editori.js"></script>
+</body>
+</html>

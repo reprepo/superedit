@@ -1,0 +1,8 @@
+# Välimuisti, varmuuskopiot ja Pythonin tiedostot
+.valimuisti/
+varmuuskopiot/
+__pycache__/
+*.pyc
+*.sfc
+*.bps
+*.sym
