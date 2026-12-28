@@ -13,19 +13,26 @@ from . import kokeilu
 PELAAMINEN = 8
 
 
-def ajuri():
+def ajuri(lahde=None):
     os.environ["SUPERMOD_RAKENNETTU"] = "1"         # ROM on jo rakennettu: ajuri ei saa rakentaa sitä uudestaan
-    testit = str(kokeilu.LAHDE / "testit")
+    testit = str(Path(lahde or kokeilu.LAHDE) / "testit")
     if testit not in sys.path:
         sys.path.insert(0, testit)
     import ajuri as a
     return a
 
 
-def aja_huoneeseen(ruutuja=900, kuva=None):
-    """Käynnistää viimeksi rakennetun kokeilu-ROMin ja ajaa, kunnes pelaaminen alkaa. Palauttaa (peli, tiedot)."""
-    a = ajuri()
-    peli = a.Peli(kokeilu.LAHDE / "rakennus/supermod.sfc")
+def aja_huoneeseen(ruutuja=900, kuva=None, rom=None, lahde=None):
+    """Käynnistää rakennetun kokeilu-ROMin ja ajaa, kunnes pelaaminen alkaa. Palauttaa (peli, tiedot)."""
+    lahde = Path(lahde or kokeilu.LAHDE)
+    a = ajuri(lahde)
+    a.symbolit.cache_clear()
+    rom_polku = Path(rom) if rom else (lahde / "rakennus/supermod.sfc")
+    peli = a.Peli(rom_polku)
+    if (rom_polku.parent / "supermod.sym").is_file():
+        peli.symbolit = a.Symbolit(rom_polku.parent / "supermod.sym", rom_polku.parent / "alkup.sym")
+    else:
+        peli.symbolit = a.Symbolit(lahde / "rakennus/supermod.sym", lahde / "rakennus/alkup.sym")
     for _ in range(ruutuja // 10):
         peli.aja(10)
         if peli.lue("GameState") == PELAAMINEN:

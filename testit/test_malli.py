@@ -1,5 +1,7 @@
 """Huonetiedoston luku ja tallennus: round-trip kaikille huoneille ja muokattujen huoneiden kääntyminen supermodin kääntäjällä."""
+import json
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -85,11 +87,14 @@ class Muokkaus(Kansio):
                 self.assertEqual(kartta.etuala[0][0], (0x1A9 | 0x400 | 0x800 | 0x8000, 0))
 
     def test_kommentit_sailyvat_kun_vihjetta_siirretaan(self):
+        h0 = malli.lue_huone("vali_1", self.kansio)
+        # Etsitään jokin ilmaruutu, jotta testi ei riipu käyttäjän vali_1-muokkauksista
+        ilma = next((x, y) for y, r in enumerate(h0["kartta"]) for x, m in enumerate(r) if m == ".")
         def muuta(h, m):
-            m["asetukset"] = [s if s[:2] != ["vihje", "1"] else ["vihje", "1", "28", "27"] for s in m["asetukset"]]
+            m["asetukset"] = [s if s[:2] != ["vihje", "1"] else ["vihje", "1", str(ilma[0]), str(ilma[1])] for s in m["asetukset"]]
         teksti, _ = self.muokkaa("vali_1", muuta)
         rivit = teksti.splitlines()
-        k = rivit.index("vihje 1 28 27")
+        k = rivit.index(f"vihje 1 {ilma[0]} {ilma[1]}")
         self.assertTrue(rivit[k - 1].startswith("# Helppo"))
         self.assertIn("# Vaikea: vasemman oven yllä ammuttava katto, seinähypyillä ylös ja mockball murenevan lattian yli", rivit)
 
@@ -196,6 +201,46 @@ class Muokkaus(Kansio):
             with self.subTest(nimi=nimi), self.assertRaises(malli.Virhe):
                 malli.huoneen_polku(nimi, self.kansio)
         self.assertNotIn("_chozo", apu.kaikki_huoneet())
+
+    def test_kaikki_erikoispalikat_ja_piilotetut_kaantyvat(self):
+        """Jokainen ydin.js:n erikoispalikka kääntyy huoneet.py:llä sekä CRE-laatalla että tavalliseksi seinäksi piilotettuna."""
+        skripti = (
+            "import * as Y from './staattinen/ydin.js';"
+            "const ulos = [];"
+            "for (const p of Y.ERIKOISPALIKAT) {"
+            "  const cre = Y.erikoispalikkaRuutu(p);"
+            "  ulos.push({ id: p.id, teksti: Y.muotoileMerkki([cre]), sana: cre[0], bts: cre[1] });"
+            "  if (p.hajoava) {"
+            "    const piil = Y.erikoispalikkaRuutu(p, 0x194 | Y.PEILI_X);"
+            "    ulos.push({ id: p.id + '_piilotettu', teksti: Y.muotoileMerkki([piil]), sana: piil[0], bts: piil[1] });"
+            "  }"
+            "}"
+            "console.log(JSON.stringify(ulos));"
+        )
+        ajo = subprocess.run(["node", "--input-type=module", "-e", skripti], cwd=polut.PROJEKTI, capture_output=True, text=True, check=True)
+        palikat = json.loads(ajo.stdout)
+        self.assertGreaterEqual(len(palikat), 40)
+
+        h = malli.lue_huone("varjo", self.kansio)
+        kaytossa = set(h["merkit"]) | {"#", " "}
+        vapaat = [c for c in "ÄÖÅäöåÀÁÂÃÈÉÊËÌÍÎÏÑÒÓÔÕØÙÚÛÜÝàáâãèéêëìíîïñòóôõøùúûüýÿÆæÇçÐðÞþß¡¿£¥§µ¶¤¢©®°±²³¹¼½¾×÷" if c not in kaytossa]
+        self.assertGreaterEqual(len(vapaat), len(palikat))
+
+        leveys = len(h["kartta"][0])
+
+        def muuta(h_, m):
+            m["uudet_merkit"] = [[vapaat[i], p["teksti"]] for i, p in enumerate(palikat)]
+            rivit = [list(r) for r in m["kartta"]]
+            for i in range(len(palikat)):
+                y, x = divmod(i, leveys)
+                rivit[y][x] = vapaat[i]
+            m["kartta"] = ["".join(r) for r in rivit]
+
+        _, kartta = self.muokkaa("varjo", muuta)
+        for i, p in enumerate(palikat):
+            with self.subTest(palikka=p["id"]):
+                y, x = divmod(i, leveys)
+                self.assertEqual(kartta.etuala[y][x], (p["sana"], p["bts"]))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,7 @@
 """Kokeilu-ROMin generointi, rakennus ja tarkistus ilman ikkunaa (snes9x-ydin)."""
+import re
 import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -46,13 +48,23 @@ class KokeiluAsm(unittest.TestCase):
 
 
 class KokeiluRakennus(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Oma eristetty lähdekansio, etteivät testit ja käynnissä oleva Superedit-palvelin häiritse toisiaan
+        cls._tmp_lahde = tempfile.TemporaryDirectory(prefix="superedit-testi-lahde-")
+        cls.lahde = Path(cls._tmp_lahde.name) / "lahde"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._tmp_lahde.cleanup()
+
     def _rakenna_ja_aja(self, nimi, teksti=None, **asetukset):
         if teksti is None:
             teksti = malli.lue_huone(nimi)["teksti"]
-        rom = kokeilu.rakenna(nimi, teksti, loki=lambda *_: None, **asetukset)
+        rom = kokeilu.rakenna(nimi, teksti, loki=lambda *_: None, lahde=self.lahde, **asetukset)
         try:
             self.assertTrue(rom.is_file())
-            _, tiedot = emulaattori.aja_huoneeseen()
+            _, tiedot = emulaattori.aja_huoneeseen(rom=rom, lahde=self.lahde)
             return tiedot
         finally:
             shutil.rmtree(rom.parent, ignore_errors=True)
@@ -83,9 +95,51 @@ class KokeiluRakennus(unittest.TestCase):
 
     def test_virheellinen_huone_ei_rakenna(self):
         h = malli.lue_huone("vali_1")
-        rikki = h["teksti"].replace("koko 2 2", "koko 0 0")
+        rikki = re.sub(r"koko \d+ \d+", "koko 0 0", h["teksti"], count=1)
         with self.assertRaises(kokeilu.KokeiluVirhe):
-            kokeilu.rakenna("vali_1", rikki, loki=lambda *_: None)
+            kokeilu.rakenna("vali_1", rikki, loki=lambda *_: None, lahde=self.lahde)
+
+    def test_piilotettu_hajoava_palikka_hajoaa_pelissa(self):
+        """Tavalliseksi kiviseinälaataksi (194) piilotettu ammuttava palikka (ammuttava 04) näkyy seinänä ja hajoaa ammuttaessa."""
+        h = malli.lue_huone("vali_5")
+        kartta = [list(r) for r in h["kartta"]]
+        # Samus aloittaa ruudussa x=14, lattia y=28 (seisoo riveillä 25..27). Laitetaan eteen x=16, y=26..27 piilotettu
+        # pysyvä ammuttava (laatta 194 = kiviseinä) ja y=25 tavallinen kiinteä kiviseinä (laatta 194) vertailuksi.
+        # Siirretään viestiraja oikealle (x=30), jotta uusien kykyjen viestiboksi ei pysäytä Samusta.
+        kartta[25][16] = "Ö"
+        kartta[26][16] = "Ä"
+        kartta[27][16] = "Ä"
+        asetukset = [["viesti", "30"] if s[0] == "viesti" else s for s in h["asetukset"]]
+        uusi = malli.huone_tekstiksi(h["teksti"], {
+            "asetukset": asetukset,
+            "uudet_merkit": [["Ö", "194 kiintea"], ["Ä", "194 ammuttava 04"]],
+            "kartta": ["".join(r) for r in kartta],
+        })
+        rom = kokeilu.rakenna("vali_5", uusi, paikka=(14, 28), jalustat=False, vihje=0, loki=lambda *_: None, lahde=self.lahde)
+        try:
+            peli, tiedot = emulaattori.aja_huoneeseen(rom=rom, lahde=self.lahde)
+            self.assertEqual(tiedot["GameState"], 8)
+            leveys = peli.lue("RoomWidthBlocks")
+            idx_kiintea = 25 * leveys + 16
+            idx_piilo = 26 * leveys + 16
+            # Ennen ampumista: molemmilla täsmälleen sama seinälaatan grafiikka (194), mutta eri fysiikka + BTS
+            self.assertEqual(peli.lue(0x7F0002 + idx_kiintea * 2), 0x8194)
+            self.assertEqual(peli.lue(0x7F0002 + idx_piilo * 2), 0xC194)
+            self.assertEqual(peli.lue(0x7F6402 + idx_piilo, 1), 0x04)
+            # Suljetaan mahdollisen uusien kykyjen viestiboksi ja käännytään oikealle kohti piilotettua palikkaa
+            for _ in range(12):
+                if peli.lue("Pose") != 0x9B:
+                    break
+                peli.aja(40)
+                peli.paina("a")
+            peli.aja(8, "oikea")
+            peli.aja(4, "x")
+            peli.aja(30)
+            # Piilotettu palikka on hajonnut ilmaksi ($00FF), kiinteä seinä sen yläpuolella on yhä ehjä ($8194)
+            self.assertEqual(peli.lue(0x7F0002 + idx_piilo * 2), 0x00FF)
+            self.assertEqual(peli.lue(0x7F0002 + idx_kiintea * 2), 0x8194)
+        finally:
+            shutil.rmtree(rom.parent, ignore_errors=True)
 
 
 if __name__ == "__main__":

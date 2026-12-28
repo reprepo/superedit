@@ -37,6 +37,7 @@
       <button data-tyokalu="suorakulmio" title="Suorakulmio (R)">Suorakulmio <small>R</small></button>
       <button data-tyokalu="pipetti" title="Pipetti (I tai hiiren oikea)">Pipetti <small>I</small></button>
       <button data-tyokalu="kumi" title="Kumi (E)">Kumi <small>E</small></button>
+      <button data-tyokalu="piilota" title="Piilota erikoispalikka olemassa olevien palikoiden alle: säilyttää laatan grafiikan, vaihtaa tyypin+BTS:n (P)">Piilota <small>P</small></button>
     </div>
     <h3>Peilaus</h3>
     <div class="napit">
@@ -50,6 +51,7 @@
     <label><input type="checkbox" id="nTausta" checked> Tausta</label>
     <label><input type="checkbox" id="nEtuala" checked> Etuala</label>
     <label><input type="checkbox" id="nFysiikka"> Fysiikka (F)</label>
+    <label><input type="checkbox" id="nPiilotetut" checked> Piilotetut palikat</label>
     <label><input type="checkbox" id="nRuudukko" checked> Ruudukko</label>
     <label><input type="checkbox" id="nKamera" checked> Kameraruutu ja HUD</label>
     <label><input type="checkbox" id="nMitat" checked> Hyppy- ja korkeusmitat</label>
@@ -77,6 +79,7 @@
 <aside id="oikea">
   <nav class="valilehdet" id="valilehdet">
     <button data-vali="merkit">Merkit</button>
+    <button data-vali="palikat" title="Erikois- ja hajoavat palikat CRE-grafiikoilla + piilotus tavalliseksi seinäksi">Palikat</button>
     <button data-vali="laatasto">Laatasto</button>
     <button data-vali="leimat">Leimat</button>
     <button data-vali="asetukset">Asetukset</button>
@@ -85,6 +88,22 @@
   <div class="vali" id="v-merkit">
     <input id="merkkihaku" placeholder="Hae merkkiä tai laattaa…">
     <div id="merkkilista" class="lista"></div>
+  </div>
+  <div class="vali" id="v-palikat">
+    <div class="piilotuslaatikko">
+      <div class="rivi">
+        <button id="palikkaPiilotaMaalaa" title="Maalaa valitun erikoispalikan suoraan olemassa olevien seinä-/lattialaatatyyppien päälle säilyttäen niiden grafiikan (P)">Maalaa seinän alle (P)</button>
+      </div>
+      <div class="rivi">
+        <span id="ulkonakoEsikatselu" class="ulkonako-esikatselu"></span>
+        <div class="ulkonako-napit">
+          <button id="poimiUlkonako" title="Napsauta kartalta tai valitse ensin tavallinen seinä-/lattialaatta: piirtää valitulla ulkonäöllä + erikoispalikan fysiikalla">Piilota laatan alle…</button>
+          <button id="tyhjennaUlkonako" title="Käytä erikoispalikan omaa CRE-grafiikkaa" hidden>✕ CRE</button>
+        </div>
+      </div>
+      <div id="ulkonakoOhje" class="info">Valitse erikoispalikka alla. CRE-tilassa se näkyy omana kuvakkeenaan; "Maalaa seinän alle" tai ulkonäkölaatta piilottaa sen tavalliseksi seinäksi.</div>
+    </div>
+    <div id="palikkalista" class="lista"></div>
   </div>
   <div class="vali" id="v-laatasto">
     <div class="rivi">

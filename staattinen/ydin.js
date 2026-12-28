@@ -15,6 +15,131 @@ export const TYYPPIVARIT = {
   0x8: ["#d8d8d8", "kiinteä"], 0x9: ["#2a6cff", "ovi"], 0xA: ["#ff2020", "piikki"], 0xB: ["#ffb02e", "murtuva"],
   0xC: ["#36e05a", "ammuttava"], 0xD: ["#6f5cff", "jatke vaaka"], 0xE: ["#c46cff", "tartunta"], 0xF: ["#ffe23a", "pommitettava"],
 };
+
+// Super Metroidin erikois- ja hajoavat palikat: CRE-laatat bank_84.asm:stä ja BTS-arvot bank_94.asm:stä.
+export const ERIKOISPALIKAT = [
+  // Hajoavat palikat
+  { id: "ammuttava_pal", ryhma: "Hajoavat", nimi: "Ammuttava (palautuva)", lyhyt: "S", laatta: 0x052, tyyppi: "ammuttava", bts: 0x00, vari: "#36e05a", hajoava: true },
+  { id: "ammuttava_pys", ryhma: "Hajoavat", nimi: "Ammuttava (pysyvä)", lyhyt: "S!", laatta: 0x052, tyyppi: "ammuttava", bts: 0x04, vari: "#1cb842", hajoava: true },
+  { id: "pommi_pal", ryhma: "Hajoavat", nimi: "Pommitettava (palautuva)", lyhyt: "B", laatta: 0x058, tyyppi: "pommitettava", bts: 0x00, vari: "#ffe23a", hajoava: true },
+  { id: "pommi_pys", ryhma: "Hajoavat", nimi: "Pommitettava (pysyvä)", lyhyt: "B!", laatta: 0x058, tyyppi: "pommitettava", bts: 0x04, vari: "#d4b106", hajoava: true },
+  { id: "super_pal", ryhma: "Hajoavat", nimi: "Super Missile (palautuva)", lyhyt: "SM", laatta: 0x09F, tyyppi: "ammuttava", bts: 0x0A, vari: "#00e5a8", hajoava: true },
+  { id: "super_pys", ryhma: "Hajoavat", nimi: "Super Missile (pysyvä)", lyhyt: "SM!", laatta: 0x09F, tyyppi: "ammuttava", bts: 0x0B, vari: "#00b383", hajoava: true },
+  { id: "powerbomb_pal", ryhma: "Hajoavat", nimi: "Power Bomb (palautuva)", lyhyt: "PB", laatta: 0x057, tyyppi: "ammuttava", bts: 0x08, vari: "#ff9f1c", hajoava: true },
+  { id: "powerbomb_pys", ryhma: "Hajoavat", nimi: "Power Bomb (pysyvä)", lyhyt: "PB!", laatta: 0x057, tyyppi: "ammuttava", bts: 0x09, vari: "#d97706", hajoava: true },
+  { id: "speed_pal", ryhma: "Hajoavat", nimi: "Speed Booster (palautuva)", lyhyt: "SB", laatta: 0x0B6, tyyppi: "murtuva", bts: 0x0E, vari: "#ff5992", hajoava: true },
+  { id: "speed_pys", ryhma: "Hajoavat", nimi: "Speed Booster (pysyvä)", lyhyt: "SB!", laatta: 0x0B6, tyyppi: "murtuva", bts: 0x0F, vari: "#d6336c", hajoava: true },
+  { id: "murtuva_pal", ryhma: "Hajoavat", nimi: "Murtuva / crumble (palautuva)", lyhyt: "C", laatta: 0x0BC, tyyppi: "murtuva", bts: 0x00, vari: "#ffb02e", hajoava: true },
+  { id: "murtuva_pys", ryhma: "Hajoavat", nimi: "Murtuva / crumble (pysyvä)", lyhyt: "C!", laatta: 0x0BC, tyyppi: "murtuva", bts: 0x04, vari: "#c97a16", hajoava: true },
+  // Tartunta (Grapple)
+  { id: "grapple_kiintea", ryhma: "Tartunta (Grapple)", nimi: "Grapple (kiinteä)", lyhyt: "G", laatta: 0x09B, tyyppi: "tartunta", bts: 0x00, vari: "#c46cff", hajoava: true },
+  { id: "grapple_pal", ryhma: "Tartunta (Grapple)", nimi: "Grapple (hajoava, palautuva)", lyhyt: "G~", laatta: 0x0B7, tyyppi: "tartunta", bts: 0x01, vari: "#d896ff", hajoava: true },
+  { id: "grapple_pys", ryhma: "Tartunta (Grapple)", nimi: "Grapple (hajoava, pysyvä)", lyhyt: "G!", laatta: 0x0B7, tyyppi: "tartunta", bts: 0x02, vari: "#9d4edd", hajoava: true },
+  // Vaarat
+  { id: "piikki_ylos", ryhma: "Vaarat", nimi: "Piikki (ylös)", lyhyt: "^", laatta: 0x056, tyyppi: "piikki", bts: 0x00, vari: "#ff2020", hajoava: false },
+  { id: "piikki_alas", ryhma: "Vaarat", nimi: "Piikki (alas)", lyhyt: "v", laatta: 0x056, v: true, tyyppi: "piikki", bts: 0x00, vari: "#ff2020", hajoava: false },
+  { id: "piikki_vasen", ryhma: "Vaarat", nimi: "Piikki (vasen)", lyhyt: "<", laatta: 0x09C, tyyppi: "piikki", bts: 0x00, vari: "#ff2020", hajoava: false },
+  { id: "piikki_oikea", ryhma: "Vaarat", nimi: "Piikki (oikea)", lyhyt: ">", laatta: 0x09C, h: true, tyyppi: "piikki", bts: 0x00, vari: "#ff2020", hajoava: false },
+  // Yleisimmät rinteet (bank_94.asm: SlopeDefinitions_SlopeTopXOffsetByYPixel)
+  { id: "rinne_45_nouseva", ryhma: "Rinteet", nimi: "Rinne 45° nouseva /", lyhyt: "/", laatta: 0x0FF, tyyppi: "rinne", bts: 0x12, vari: "#3fa7ff", hajoava: false },
+  { id: "rinne_45_laskeva", ryhma: "Rinteet", nimi: "Rinne 45° laskeva \\", lyhyt: "\\", laatta: 0x0FF, h: true, tyyppi: "rinne", bts: 0x52, vari: "#3fa7ff", hajoava: false },
+  { id: "rinne_katto_oikea", ryhma: "Rinteet", nimi: "Kattorinne 45° \\", lyhyt: "k\\", laatta: 0x0FF, v: true, tyyppi: "rinne", bts: 0x92, vari: "#3fa7ff", hajoava: false },
+  { id: "rinne_katto_vasen", ryhma: "Rinteet", nimi: "Kattorinne 45° /", lyhyt: "k/", laatta: 0x0FF, h: true, v: true, tyyppi: "rinne", bts: 0xD2, vari: "#3fa7ff", hajoava: false },
+  { id: "rinne_loiva_ala", ryhma: "Rinteet", nimi: "Loiva 2:1 nouseva (ala)", lyhyt: "/1", laatta: 0x0FF, tyyppi: "rinne", bts: 0x16, vari: "#3fa7ff", hajoava: false },
+  { id: "rinne_loiva_yla", ryhma: "Rinteet", nimi: "Loiva 2:1 nouseva (ylä)", lyhyt: "/2", laatta: 0x0FF, tyyppi: "rinne", bts: 0x17, vari: "#3fa7ff", hajoava: false },
+  { id: "rinne_loiva_lask_yla", ryhma: "Rinteet", nimi: "Loiva 2:1 laskeva (ylä)", lyhyt: "\\2", laatta: 0x0FF, h: true, tyyppi: "rinne", bts: 0x57, vari: "#3fa7ff", hajoava: false },
+  { id: "rinne_loiva_lask_ala", ryhma: "Rinteet", nimi: "Loiva 2:1 laskeva (ala)", lyhyt: "\\1", laatta: 0x0FF, h: true, tyyppi: "rinne", bts: 0x56, vari: "#3fa7ff", hajoava: false },
+  { id: "rinne_puoli_ala", ryhma: "Rinteet", nimi: "Puolikorkea taso (ala)", lyhyt: "_", laatta: 0x0FF, tyyppi: "rinne", bts: 0x07, vari: "#3fa7ff", hajoava: false },
+  { id: "rinne_puoli_yla", ryhma: "Rinteet", nimi: "Puolikorkea katto (ylä)", lyhyt: "¯", laatta: 0x0FF, v: true, tyyppi: "rinne", bts: 0x87, vari: "#3fa7ff", hajoava: false },
+];
+
+export const ERIKOISPALIKKA = Object.fromEntries(ERIKOISPALIKAT.map((p) => [p.id, p]));
+// CRE-laatat, jotka kertovat pelaajalle jo ulkonäöltään palikan olevan hajoava / tartunta.
+const CRE_ERIKOISLAATAT = new Set([0x52, 0x57, 0x58, 0x96, 0x97, 0x98, 0x99, 0x9A, 0x9B, 0x9F, 0xB6, 0xB7, 0xB8, 0xB9, 0xBA, 0xBC]);
+
+// Tunnistaa ruudun (sana, bts) erikoispalikan: { lyhyt, nimi, vari, hajoava, piilotettu } tai null.
+export function tunnistaErikoispalikka(sana, bts = 0) {
+  if (sana === null || sana === undefined) return null;
+  const t = tyyppi(sana), b = bts & 0xFF, n = laattaNumero(sana);
+  const piilotettu = (onHajoava) => onHajoava && !CRE_ERIKOISLAATAT.has(n);
+  if (t === TYYPIT.ammuttava) {
+    if (b >= 0x40 && b <= 0x43) return null; // oven sininen luukku
+    if (b <= 0x03) return { lyhyt: "S", nimi: "Ammuttava (palautuva)", vari: "#36e05a", hajoava: true, piilotettu: piilotettu(true) };
+    if (b <= 0x07) return { lyhyt: "S!", nimi: "Ammuttava (pysyvä)", vari: "#1cb842", hajoava: true, piilotettu: piilotettu(true) };
+    if (b === 0x08) return { lyhyt: "PB", nimi: "Power Bomb (palautuva)", vari: "#ff9f1c", hajoava: true, piilotettu: piilotettu(true) };
+    if (b === 0x09) return { lyhyt: "PB!", nimi: "Power Bomb (pysyvä)", vari: "#d97706", hajoava: true, piilotettu: piilotettu(true) };
+    if (b === 0x0A) return { lyhyt: "SM", nimi: "Super Missile (palautuva)", vari: "#00e5a8", hajoava: true, piilotettu: piilotettu(true) };
+    if (b === 0x0B) return { lyhyt: "SM!", nimi: "Super Missile (pysyvä)", vari: "#00b383", hajoava: true, piilotettu: piilotettu(true) };
+    return { lyhyt: "S?", nimi: `Ammuttava (BTS ${b.toString(16).toUpperCase().padStart(2, "0")})`, vari: "#36e05a", hajoava: true, piilotettu: piilotettu(true) };
+  }
+  if (t === TYYPIT.pommitettava) {
+    if (b <= 0x03) return { lyhyt: "B", nimi: "Pommitettava (palautuva)", vari: "#ffe23a", hajoava: true, piilotettu: piilotettu(true) };
+    if (b <= 0x07) return { lyhyt: "B!", nimi: "Pommitettava (pysyvä)", vari: "#d4b106", hajoava: true, piilotettu: piilotettu(true) };
+    return { lyhyt: "B?", nimi: `Pommitettava (BTS ${b.toString(16).toUpperCase().padStart(2, "0")})`, vari: "#ffe23a", hajoava: true, piilotettu: piilotettu(true) };
+  }
+  if (t === TYYPIT.murtuva) {
+    if (b <= 0x03) return { lyhyt: "C", nimi: "Murtuva / crumble (palautuva)", vari: "#ffb02e", hajoava: true, piilotettu: piilotettu(true) };
+    if (b <= 0x07) return { lyhyt: "C!", nimi: "Murtuva / crumble (pysyvä)", vari: "#c97a16", hajoava: true, piilotettu: piilotettu(true) };
+    if (b === 0x0E || b === 0x82 || b === 0x84) return { lyhyt: "SB", nimi: "Speed Booster (palautuva)", vari: "#ff5992", hajoava: true, piilotettu: piilotettu(true) };
+    if (b === 0x0F || b === 0x83 || b === 0x85) return { lyhyt: "SB!", nimi: "Speed Booster (pysyvä)", vari: "#d6336c", hajoava: true, piilotettu: piilotettu(true) };
+    return { lyhyt: "M?", nimi: `Erikoispalikka (BTS ${b.toString(16).toUpperCase().padStart(2, "0")})`, vari: "#ffb02e", hajoava: true, piilotettu: piilotettu(true) };
+  }
+  if (t === TYYPIT.tartunta) {
+    if (b === 0x00 || b === 0x03) return { lyhyt: "G", nimi: "Grapple (kiinteä)", vari: "#c46cff", hajoava: true, piilotettu: piilotettu(true) };
+    if (b === 0x01) return { lyhyt: "G~", nimi: "Grapple (hajoava, palautuva)", vari: "#d896ff", hajoava: true, piilotettu: piilotettu(true) };
+    if (b === 0x02) return { lyhyt: "G!", nimi: "Grapple (hajoava, pysyvä)", vari: "#9d4edd", hajoava: true, piilotettu: piilotettu(true) };
+    return { lyhyt: "G?", nimi: `Grapple (BTS ${b.toString(16).toUpperCase().padStart(2, "0")})`, vari: "#c46cff", hajoava: true, piilotettu: piilotettu(true) };
+  }
+  if (t === TYYPIT.piikki) {
+    let lyhyt = "^";
+    if (n === 0x56 && (sana & PEILI_Y)) lyhyt = "v";
+    else if (n === 0x9C) lyhyt = (sana & PEILI_X) ? ">" : "<";
+    return { lyhyt, nimi: "Piikki", vari: "#ff2020", hajoava: false, piilotettu: false };
+  }
+  if (t === TYYPIT.rinne) {
+    const osuma = ERIKOISPALIKAT.find((p) => p.tyyppi === "rinne" && p.bts === b);
+    return { lyhyt: osuma ? osuma.lyhyt : "/", nimi: osuma ? osuma.nimi : `Rinne (BTS ${b.toString(16).toUpperCase().padStart(2, "0")})`, vari: "#3fa7ff", hajoava: false, piilotettu: false };
+  }
+  return null;
+}
+
+export function onPiilotettuPalikka(sana, bts = 0) {
+  return !!tunnistaErikoispalikka(sana, bts)?.piilotettu;
+}
+
+// Luo [sana, bts]-parin erikoispalikasta. Jos ulkonakoSana on annettu (numero), käytetään sen 12-bittistä grafiikkaa + peilausta.
+export function erikoispalikkaRuutu(palikka, ulkonakoSana = null) {
+  const t = TYYPIT[palikka.tyyppi];
+  if (ulkonakoSana !== null && ulkonakoSana !== undefined) {
+    return [(ulkonakoSana & 0xFFF) | (t << 12), palikka.bts & 0xFF];
+  }
+  return [teeSana(palikka.laatta, !!palikka.h, !!palikka.v, t), palikka.bts & 0xFF];
+}
+
+// Piilottaa erikoispalikan olemassa olevan ruudun grafiikan alle (säilyttäen laatan ja H/V-peilauksen).
+// Palauttaa null, jos ruutu on tyhjä ilma (FF) tai ovi, jotta seinien maalaaminen ei muuta ilmaa näkymättömiksi seiniksi.
+export function piilotaRuutuun(nykyinenRuutu, palikka) {
+  if (!nykyinenRuutu) return null;
+  const [sana, bts] = nykyinenRuutu;
+  const t = tyyppi(sana);
+  if (t === TYYPIT.ovi) return null;
+  if (t === TYYPIT.ammuttava && (bts & 0xFF) >= 0x40 && (bts & 0xFF) <= 0x43) return null;
+  if (t === TYYPIT.ilma && laattaNumero(sana) === 0xFF) return null;
+  return erikoispalikkaRuutu(palikka, sana);
+}
+
+// Rinteen kulmapisteet yksikköneliössä [0..1]×[0..1] fysiikkanäkymän ja palikkakuvakkeen piirtoon.
+export function rinnePolygoni(bts) {
+  const muoto = bts & 0x1F, h = !!(bts & 0x40), v = !!(bts & 0x80);
+  let pisteet;
+  if (muoto === 0x07) pisteet = [[0, 0.5], [1, 0.5], [1, 1], [0, 1]];
+  else if (muoto === 0x16) pisteet = [[0, 1], [1, 0.5], [1, 1]];
+  else if (muoto === 0x17) pisteet = [[0, 0.5], [1, 0], [1, 1], [0, 1]];
+  else if (muoto === 0x14) pisteet = [[0.5, 1], [1, 0.5], [1, 1]];
+  else if (muoto === 0x15) pisteet = [[0, 0.5], [0.5, 0], [1, 0], [1, 1], [0, 1]];
+  else pisteet = [[0, 1], [1, 0], [1, 1]];
+  return pisteet.map(([x, y]) => [h ? 1 - x : x, v ? 1 - y : y]);
+}
 // Merkit, joita editori antaa uusille laatoille. '#' aloittaa kommentin eikä käy merkiksi, välilyönti erottaa sanat.
 export const MERKKIVARASTO = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
   ..."!\"$%&'()*+-/:;<=>?@\\^_`{|}~",

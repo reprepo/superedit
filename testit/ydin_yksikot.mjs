@@ -36,4 +36,48 @@ const r2 = ["äb¤"];
 Y.asetaMerkki(r2, 2, 0, "ö");
 assert.deepEqual(r2, ["äbö"]);
 assert.equal(Y.merkkiKohdassa(r2, 0, 0), "ä");
+
+// erikoispalikat: uniikit tunnukset, oikeat CRE-laatat ja BTS-arvot (bank_84 + bank_94)
+assert.equal(new Set(Y.ERIKOISPALIKAT.map((p) => p.id)).size, Y.ERIKOISPALIKAT.length);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.ammuttava_pal), [0xC052, 0x00]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.ammuttava_pys), [0xC052, 0x04]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.pommi_pal), [0xF058, 0x00]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.pommi_pys), [0xF058, 0x04]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.super_pal), [0xC09F, 0x0A]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.super_pys), [0xC09F, 0x0B]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.powerbomb_pal), [0xC057, 0x08]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.powerbomb_pys), [0xC057, 0x09]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.speed_pal), [0xB0B6, 0x0E]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.speed_pys), [0xB0B6, 0x0F]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.murtuva_pal), [0xB0BC, 0x00]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.murtuva_pys), [0xB0BC, 0x04]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.grapple_kiintea), [0xE09B, 0x00]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.grapple_pal), [0xE0B7, 0x01]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.grapple_pys), [0xE0B7, 0x02]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.piikki_ylos), [0xA056, 0x00]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.piikki_alas), [0xA856, 0x00]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.piikki_vasen), [0xA09C, 0x00]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.piikki_oikea), [0xA49C, 0x00]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.rinne_45_nouseva), [0x10FF, 0x12]);
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.rinne_45_laskeva), [0x14FF, 0x52]);
+
+// piilotus tavallisen seinälaatan alle säilyttää grafiikan ja H/V-peilauksen
+assert.deepEqual(Y.erikoispalikkaRuutu(Y.ERIKOISPALIKKA.super_pys, 0x194 | Y.PEILI_X), [0xC594, 0x0B]);
+assert.deepEqual(Y.piilotaRuutuun([0x8000 | 0x194 | Y.PEILI_Y, 0x00], Y.ERIKOISPALIKKA.pommi_pys), [0xF994, 0x04]);
+assert.equal(Y.piilotaRuutuun([0x00FF, 0x00], Y.ERIKOISPALIKKA.ammuttava_pys), null);
+assert.equal(Y.piilotaRuutuun([0x9040, 0x00], Y.ERIKOISPALIKKA.ammuttava_pys), null);
+assert.equal(Y.piilotaRuutuun([0xC00C, 0x40], Y.ERIKOISPALIKKA.ammuttava_pys), null);
+
+// tunnistus ja piilotetun erottelu
+assert.equal(Y.onPiilotettuPalikka(0xC052, 0x04), false);
+assert.equal(Y.onPiilotettuPalikka(0xC194, 0x04), true);
+assert.equal(Y.onPiilotettuPalikka(0xC00C, 0x40), false);
+assert.equal(Y.tunnistaErikoispalikka(0xC194, 0x0B).lyhyt, "SM!");
+assert.equal(Y.tunnistaErikoispalikka(0xC194, 0x09).lyhyt, "PB!");
+assert.equal(Y.tunnistaErikoispalikka(0xB194, 0x0F).lyhyt, "SB!");
+assert.equal(Y.tunnistaErikoispalikka(0xF194, 0x00).lyhyt, "B");
+assert.equal(Y.tunnistaErikoispalikka(0xE194, 0x01).lyhyt, "G~");
+assert.equal(Y.rinnePolygoni(0x12).length, 3);
+assert.equal(Y.rinnePolygoni(0x07).length, 4);
+
 console.log("ydin.js: kaikki yksikkötestit menivät läpi");

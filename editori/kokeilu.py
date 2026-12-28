@@ -7,6 +7,7 @@ Lähdekoodi otetaan supermodin päähaarasta komennolla git archive (pääkopioo
 - Lataus (sama kohta, jonka modi on jo korvannut BR_LataaAloituspaikalla) vaihtaa huoneen, oven ja Samuksen paikan.
 - Training Groundsin huone aloitetaan kuten listalta (TG_AloitaListalta).
 """
+import fcntl
 import os
 import re
 import shutil
@@ -48,28 +49,30 @@ def paahaaran_versio():
     return _aja(["git", "-C", polut.SUPERMOD, "rev-parse", "main"]).strip()
 
 
-def valmistele_lahde():
-    """Supermodin päähaaran lähdekoodi kansioon .valimuisti/lahde. Puretaan uudestaan vain, kun päähaara muuttuu."""
+def valmistele_lahde(lahde=None):
+    """Supermodin päähaaran lähdekoodi kansioon lahde (oletus .valimuisti/lahde). Puretaan uudestaan vain, kun päähaara muuttuu."""
+    lahde = Path(lahde or LAHDE)
     versio = paahaaran_versio()
-    merkki = LAHDE / ".versio"
-    if merkki.is_file() and merkki.read_text().strip() == versio:
-        return LAHDE
-    if LAHDE.exists():
-        shutil.rmtree(LAHDE)
-    LAHDE.mkdir(parents=True)
+    merkki = lahde / ".versio"
+    if merkki.is_file() and merkki.read_text().strip() == versio and (lahde / "huoneet.alkup").is_dir():
+        return lahde
+    if lahde.exists():
+        shutil.rmtree(lahde)
+    lahde.mkdir(parents=True)
     arkisto = subprocess.run(["git", "-C", str(polut.SUPERMOD), "archive", "--format=tar", versio], capture_output=True, check=True).stdout
     with tarfile.open(fileobj=io.BytesIO(arkisto)) as tar:
-        tar.extractall(LAHDE, filter="data")
+        tar.extractall(lahde, filter="data")
     # Disassemblyn nimet ovat samat joka rakennuksessa: valmiit kopiot säästävät yhden asar-ajon.
     rakennus = polut.SUPERMOD / "rakennus"
-    (LAHDE / "rakennus/generoitu").mkdir(parents=True, exist_ok=True)
-    for lahde, kohde in ((rakennus / "alkup.sym", LAHDE / "rakennus/alkup.sym"),
-                         (rakennus / "generoitu/alkup.asm", LAHDE / "rakennus/generoitu/alkup.asm")):
-        if lahde.is_file():
-            shutil.copy(lahde, kohde)
-    shutil.copy(LAHDE / "src/paa.asm", LAHDE / "src/paa.asm.alkup")
+    (lahde / "rakennus/generoitu").mkdir(parents=True, exist_ok=True)
+    for lahde_t, kohde in ((rakennus / "alkup.sym", lahde / "rakennus/alkup.sym"),
+                           (rakennus / "generoitu/alkup.asm", lahde / "rakennus/generoitu/alkup.asm")):
+        if lahde_t.is_file():
+            shutil.copy(lahde_t, kohde)
+    shutil.copy(lahde / "src/paa.asm", lahde / "src/paa.asm.alkup")
+    shutil.copytree(lahde / "huoneet", lahde / "huoneet.alkup")
     merkki.write_text(versio)
-    return LAHDE
+    return lahde
 
 
 def _ovirivi(kartta, puoli="vasen"):
@@ -148,30 +151,40 @@ def kokeilu_asm(nimi, kartta, paikka=None, jalustat=None, vihje=0):
     return "\n".join(rivit)
 
 
-def rakenna(nimi, teksti, paikka=None, jalustat=None, vihje=0, loki=print):
+def rakenna(nimi, teksti, paikka=None, jalustat=None, vihje=0, loki=print, lahde=None):
     """Rakentaa kokeilu-ROMin. Palauttaa polun väliaikaiskansiossa olevaan .sfc-tiedostoon."""
     tarkistus = malli.tarkista_teksti(nimi, teksti)
     if not tarkistus["ok"]:
         raise KokeiluVirhe(f"Huone ei käänny: {tarkistus['viesti']}")
-    with _lukko:
+    lahde_polku = Path(lahde or LAHDE)
+    lahde_polku.parent.mkdir(parents=True, exist_ok=True)
+    with _lukko, open(lahde_polku.with_suffix(".lukko"), "w") as lukkotiedosto:
+        fcntl.flock(lukkotiedosto, fcntl.LOCK_EX)
         loki("Valmistellaan supermodin lähdekoodi...")
-        lahde = valmistele_lahde()
-        huonekansio = lahde / "huoneet"
+        lahde_dir = valmistele_lahde(lahde_polku)
+        huonekansio = lahde_dir / "huoneet"
+        alkup = lahde_dir / "huoneet.alkup"
         if huonekansio.exists():
             shutil.rmtree(huonekansio)
-        shutil.copytree(polut.HUONEET, huonekansio)
+        if alkup.exists():
+            shutil.copytree(alkup, huonekansio)
+        shutil.copytree(polut.HUONEET, huonekansio, dirs_exist_ok=True)
         polku = malli.huoneen_polku(nimi, huonekansio)
         polku.write_text(teksti, encoding="utf-8")
         import huoneet
         kartta = huoneet.lue_kartta(polku)
-        (lahde / "src/kokeilu.asm").write_text(kokeilu_asm(nimi, kartta, paikka, jalustat, vihje), encoding="utf-8")
-        paa = (lahde / "src/paa.asm.alkup").read_text(encoding="utf-8")
-        (lahde / "src/paa.asm").write_text(paa + 'incsrc "kokeilu.asm" ; Superedit\n', encoding="utf-8")
+        (lahde_dir / "src/kokeilu.asm").write_text(kokeilu_asm(nimi, kartta, paikka, jalustat, vihje), encoding="utf-8")
+        paa = (lahde_dir / "src/paa.asm.alkup").read_text(encoding="utf-8")
+        (lahde_dir / "src/paa.asm").write_text(paa + 'incsrc "kokeilu.asm" ; Superedit\n', encoding="utf-8")
         loki("Rakennetaan ROM (tyokalut/rakenna.py)...")
         alku = time.time()
-        _aja([polut.PYTHON, lahde / "tyokalut/rakenna.py"], cwd=lahde)
+        _aja([polut.PYTHON, lahde_dir / "tyokalut/rakenna.py"], cwd=lahde_dir)
         kohde = Path(tempfile.mkdtemp(prefix="superedit-kokeilu-")) / f"kokeilu_{nimi.replace('/', '_')}.sfc"
-        shutil.copy(lahde / "rakennus/supermod.sfc", kohde)
+        shutil.copy(lahde_dir / "rakennus/supermod.sfc", kohde)
+        for sym_nimi in ("supermod.sym", "alkup.sym"):
+            sym_l = lahde_dir / "rakennus" / sym_nimi
+            if sym_l.is_file():
+                shutil.copy(sym_l, kohde.parent / sym_nimi)
         loki(f"ROM valmis {time.time() - alku:.1f} s: {kohde}")
         return kohde
 

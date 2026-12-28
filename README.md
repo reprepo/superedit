@@ -20,16 +20,29 @@ Valinnat:
 ## Ominaisuudet
 
 - **HTML5 Canvas -editori**: zoom (hiiren rulla, `+`/`-`, `0` sovittaa koko huoneen), panorointi (keskinappi tai `Välilyönti` + veto),
-  kumoaminen ja uudelleenteko (`Ctrl+Z` / `Ctrl+Y`), kynä (`B`), täyttö (`G`), suorakulmio (`R`), pipetti (`I` tai hiiren oikea nappi) ja kumi (`E`).
+  kumoaminen ja uudelleenteko (`Ctrl+Z` / `Ctrl+Y`), kynä (`B`), täyttö (`G`), suorakulmio (`R`), pipetti (`I` tai hiiren oikea nappi),
+  kumi (`E`) ja piilotussivellin (`P`).
 - **Kerrokset ja peilaus**: etuala `[kartta]` (`1`), tausta `[tausta]` (`2`), leimat `[leimaukset]` (`3`) ja kohteet (`4`).
   Laattojen vaaka- ja pystypeilaus (`H`/`V`) sekä leimojen vaakapeilaus (`H`).
+- **Erikois- ja hajoavat palikat (*Palikat*-välilehti) sekä piilotus tavalliseksi palikaksi**:
+  - Valmis valikoima Super Metroidin erikoispalikoita aidoilla CRE-grafiikoilla ja tarkalla `(tyyppi, BTS)`-määrittelyllä:
+    ammuttava (palautuva/pysyvä `S`/`S!`), pommitettava (`B`/`B!`), Super Missile (`SM`/`SM!`), Power Bomb (`PB`/`PB!`),
+    Speed Booster (`SB`/`SB!`), murtuva/crumble (`C`/`C!`), Grapple-tartunta (kiinteä `G`, hajoava palautuva `G~` / pysyvä `G!`),
+    piikit (`^`/`v`/`<`/`>`) sekä yleisimmät 45°-, loivat 2:1- ja puolikorkeat rinteet.
+  - **Piilota tavalliseksi palikaksi** kahdella tavalla:
+    1. *Maalaa seinän alle (`P`)* — maalaa valitun hajoavan/erikoispalikan suoraan olemassa olevien seinä- ja lattialaattojen päälle
+       säilyttäen jokaisen ruudun oman laatan ja peilauksen, vaihtaen fysiikkatyypin + BTS:n ja luoden automaattisesti vapaan merkin `[merkit]`-osioon.
+    2. *Piilota laatan alle…* — poimi haluttu seinä-/lattialaatta kartalta, *Merkit*-listasta tai *Laatastosta* ja piirrä uusia piilotettuja palikoita
+       kyseisellä ulkonäöllä + valitun erikoispalikan fysiikalla.
+  - **Piilotetut palikat -näkymä**: piilotetut hajoavat palikat näkyvät kartalla selkeällä värikoodatulla reunuksella ja lyhenteellä
+    (`SB`, `SM`, `PB`, `B`, `S`, `C`, `G` — samalla tyylillä kuin kohteet `V1–V3` ja `VARJO`), ja näkymän voi kytkeä pois *Näytä*-paneelista.
 - **ROMin koko laatastopaletti + huoneen `[merkit]`**:
   - *Merkit*-välilehti näyttää huoneen omat ja merkistöstä (`_*.txt`) perityt merkit oikeilla SNES-grafiikoilla (ml. `tg/_koulu.txt`:n
-    omat paletit ja laattakopiot) sekä niiden käyttömäärän.
+    omat paletit ja laattakopiot), erikoispalikatunnukset sekä niiden käyttömäärän.
   - *Laatasto*-välilehti näyttää koko laataston (`000–3FF`) SNES-grafiikoilla. Valitsemalla laatan, fysiikkatyypin ja BTS-arvon
     ja piirtämällä kartalle editori etsii vastaavan merkin tai luo automaattisesti uuden vapaan merkin `[merkit]`-osioon.
-- **Fysiikkanäkymä (`F`)**: värikoodattu näkymä kaikille laattatyypeille (`kiintea`, `ilma`, `rinne` + suuntakolmio ja BTS,
-  `ammuttava`, `pommitettava`, `murtuva`, `piikki`, `ilmapiikki`, `ovi`, `tartunta`, `jatkeV`, `jatkeP`).
+- **Fysiikkanäkymä (`F`)**: värikoodattu näkymä kaikille laattatyypeille, erikoispalikoiden lyhenteille (`S`, `B`, `SM`, `PB`, `SB`, `C`, `G`, `^`)
+  sekä rinteiden tarkoille profiileille ja BTS-arvoille.
 - **Kohteiden siirto ja asetuspaneeli**:
   - *Kohteet*-kerroksessa (`4`) voi vetää hiirellä ovia (pystysuunnassa ja seinältä toiselle), jalustoja (energia, ammukset, kyky),
     vihjeitä 1–3, varjon seisomapaikkaa sekä viestirajaa. Virheellisistä paikoista (esim. vihje seinän sisällä, jalustan alla ei ole
@@ -55,7 +68,7 @@ Valinnat:
 | Näppäin | Toiminto |
 |---|---|
 | `1` `2` `3` `4` | Kerros: Etuala, Tausta, Leimat, Kohteet |
-| `B` `G` `R` `I` `E` | Työkalu: Kynä, Täyttö, Suorakulmio, Pipetti, Kumi |
+| `B` `G` `R` `I` `E` `P` | Työkalu: Kynä, Täyttö, Suorakulmio, Pipetti, Kumi, Piilota seinän alle |
 | `H` / `V` | Vaaka- / pystypeilaus (leimakerroksessa `H` peilaa valitun leiman) |
 | `F` | Fysiikkanäkymä päälle/pois |
 | `0` / `+` / `-` | Sovita huone näkymään / lähennä / loitonna |

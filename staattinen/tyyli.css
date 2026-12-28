@@ -58,6 +58,13 @@ main { flex: 1; display: flex; min-height: 0; }
 .lista .kuvaus div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lista .lahde { color: var(--himmea); font-size: 11px; }
 .lista.pieni .kohta { padding: 1px 4px; font-family: monospace; }
+.tunnus { display: inline-block; font: bold 11px/1.2 monospace; padding: 2px 5px; border-radius: 3px; background: #111; border: 1px solid var(--v, #888); color: var(--v, #fff); min-width: 28px; text-align: center; flex: none; }
+.ryhma-otsikko { margin: 8px 0 3px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--korostus); border-bottom: 1px solid var(--reuna); padding-bottom: 2px; }
+.piilotuslaatikko { background: #181a20; border: 1px solid var(--reuna); border-radius: 5px; padding: 6px 8px; margin-bottom: 6px; }
+.piilotuslaatikko .rivi { margin-bottom: 4px; }
+.ulkonako-esikatselu { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.ulkonako-esikatselu canvas { image-rendering: pixelated; border: 1px solid #555; background: #000; }
+.ulkonako-napit { display: inline-flex; gap: 4px; margin-left: auto; }
 #merkkihaku { width: 100%; margin-bottom: 6px; }
 .laatastokehys { overflow: auto; border: 1px solid var(--reuna); flex: 1; min-height: 200px; }
 #laatastokangas { image-rendering: pixelated; display: block; cursor: pointer; }
