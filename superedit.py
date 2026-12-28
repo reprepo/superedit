@@ -7,6 +7,9 @@ Avaa sitten selaimessa http://127.0.0.1:8765/
 import argparse
 import json
 import mimetypes
+import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -137,6 +140,31 @@ class Kasittelija(BaseHTTPRequestHandler):
         self._laheta(200, polku.read_bytes(), tyyppi)
 
 
+def on_wsl():
+    if os.environ.get("WSL_DISTRO_NAME") or os.environ.get("WSL_INTEROP"):
+        return True
+    try:
+        return "microsoft" in Path("/proc/version").read_text(encoding="utf-8", errors="ignore").lower()
+    except OSError:
+        return False
+
+
+def avaa_selain(url):
+    """Avaa URL:n selaimeen. WSL:ssä käytetään Windowsin selainta, koska gio/xdg-open epäonnistuu usein."""
+    if on_wsl():
+        if wslview := shutil.which("wslview"):
+            subprocess.Popen([wslview, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+        if cmd := shutil.which("cmd.exe"):
+            cwd = "/mnt/c" if Path("/mnt/c").is_dir() else None
+            subprocess.Popen([cmd, "/c", "start", "", url], cwd=cwd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+        if explorer := shutil.which("explorer.exe"):
+            subprocess.Popen([explorer, url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return True
+    return webbrowser.open(url)
+
+
 def main():
     parseri = argparse.ArgumentParser(description="Superedit-kenttäeditorin palvelin")
     parseri.add_argument("--portti", type=int, default=8765)
@@ -152,7 +180,7 @@ def main():
     url = f"http://{valinnat.osoite}:{valinnat.portti}/"
     print(f"Superedit käynnissä: {url}\nHuoneet: {polut.HUONEET}\nLopetus: Ctrl+C", flush=True)
     if valinnat.avaa:
-        threading.Timer(0.5, lambda: webbrowser.open(url)).start()
+        threading.Timer(0.5, lambda: avaa_selain(url)).start()
     try:
         palvelin.serve_forever()
     except KeyboardInterrupt:

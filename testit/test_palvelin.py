@@ -8,6 +8,7 @@ import urllib.error
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from unittest import mock
 
 import apu
 from apu import polut
@@ -101,6 +102,27 @@ class Palvelin(unittest.TestCase):
         self.assertEqual(koodi, 200)
         self.assertTrue(d["ok"], [t for t in d["tulokset"] if not t["ok"]])
         self.assertGreater(len(d["tulokset"]), 200)
+
+    def test_avaa_selain_wsl(self):
+        with mock.patch.object(superedit, "on_wsl", return_value=True), \
+             mock.patch.object(superedit.shutil, "which", side_effect=lambda n: "/mnt/c/cmd.exe" if n == "cmd.exe" else None), \
+             mock.patch.object(superedit.subprocess, "Popen") as popen, \
+             mock.patch.object(superedit.webbrowser, "open") as wb:
+            self.assertTrue(superedit.avaa_selain("http://127.0.0.1:8765/"))
+            popen.assert_called_once()
+            self.assertEqual(popen.call_args[0][0], ["/mnt/c/cmd.exe", "/c", "start", "", "http://127.0.0.1:8765/"])
+            wb.assert_not_called()
+
+        with mock.patch.object(superedit, "on_wsl", return_value=True), \
+             mock.patch.object(superedit.shutil, "which", side_effect=lambda n: "/usr/bin/wslview" if n == "wslview" else None), \
+             mock.patch.object(superedit.subprocess, "Popen") as popen:
+            self.assertTrue(superedit.avaa_selain("http://127.0.0.1:8765/"))
+            self.assertEqual(popen.call_args[0][0], ["/usr/bin/wslview", "http://127.0.0.1:8765/"])
+
+        with mock.patch.object(superedit, "on_wsl", return_value=False), \
+             mock.patch.object(superedit.webbrowser, "open", return_value=True) as wb:
+            self.assertTrue(superedit.avaa_selain("http://127.0.0.1:8765/"))
+            wb.assert_called_once_with("http://127.0.0.1:8765/")
 
 
 if __name__ == "__main__":
