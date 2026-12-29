@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 KANSIO = Path(__file__).resolve().parent
-TIEDOSTOT = ("test_malli", "test_ydin", "test_palvelin", "test_kokeilu")
+TIEDOSTOT = ("test_malli", "test_ydin", "test_staattinen", "test_palvelin", "test_kokeilu")
 
 
 def main():

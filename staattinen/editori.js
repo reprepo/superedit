@@ -1,5 +1,7 @@
 // Superedit: käyttöliittymä. Logiikka, joka vastaa supermodin kääntäjää, on tiedostossa ydin.js.
 import * as Y from "./ydin.js";
+import * as ROM from "./rom.js";
+import * as SAPI from "./staattinen_api.js";
 
 const $ = (id) => document.getElementById(id);
 const L = 16;                                         // laatan koko pikseleinä
@@ -21,6 +23,14 @@ const V = {
   aloitus: null, asetetaanAloitusta: false, valilyonti: false, laatastoZoom: 2, valilehti: "merkit",
 };
 let laatasto = null;            // laataston kuva (512x512, 32 laattaa rivillä)
+let staattinenTila = false;     // true = GitHub Pages / staattinen selaintila ilman Python-palvelinta
+let romData = null;             // käyttäjän valitsema Super Metroid -ROM (Uint8Array)
+let romNimi = "";
+let selainHakija = null;
+let tiedostoKahva = null;       // File System Access API -kahva käyttäjän avaamalle .txt-tiedostolle
+let omaTiedostoNimi = null;
+let fysiikkaAuto = false;
+const laatastoValimuisti = new Map();
 const kerrosKuva = document.createElement("canvas");
 const kangas = $("kangas"), ctx = kangas.getContext("2d");
 
@@ -812,7 +822,7 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   if (k === "v") { V.peiliV = !V.peiliV; paivitaTyokalut(); return; }
-  if (k === "f") { V.nayta.fysiikka = !V.nayta.fysiikka; $("nFysiikka").checked = V.nayta.fysiikka; pyydaPiirto(); return; }
+  if (k === "f") { fysiikkaAuto = false; V.nayta.fysiikka = !V.nayta.fysiikka; $("nFysiikka").checked = V.nayta.fysiikka; pyydaPiirto(); return; }
   if (k === "0") { sovitaNakyma(); return; }
   if (k === "+" || k === "=") { zoomaa(1.25); return; }
   if (k === "-") { zoomaa(0.8); return; }
@@ -923,6 +933,7 @@ $("peiliV").onclick = () => { V.peiliV = !V.peiliV; paivitaTyokalut(); };
 for (const [id, avain] of [["nTausta", "tausta"], ["nEtuala", "etuala"], ["nFysiikka", "fysiikka"], ["nPiilotetut", "piilotetut"], ["nRuudukko", "ruudukko"],
   ["nKamera", "kamera"], ["nMitat", "mitat"], ["nKohteet", "kohteet"], ["nLeimat", "leimat"]]) {
   $(id).onchange = () => {
+    if (avain === "fysiikka") fysiikkaAuto = false;
     V.nayta[avain] = $(id).checked;
     if (avain === "tausta" || avain === "etuala") paivitaKaikki(true); else pyydaPiirto();
   };
@@ -1080,7 +1091,14 @@ $("merkkihaku").oninput = paivitaMerkkilista;
 // Laatasto
 function piirraLaatastoKangas() {
   const c = $("laatastokangas");
-  if (!laatasto || V.valilehti !== "laatasto") return;
+  if (V.valilehti !== "laatasto") return;
+  if (!laatasto) {
+    c.width = 512; c.height = 120;
+    const k = c.getContext("2d");
+    k.fillStyle = "#181a20"; k.fillRect(0, 0, c.width, c.height);
+    if (staattinenTila) $("laattainfo").textContent = "Valitse tai pudota Super Metroid (.sfc) -ROM nähdäksesi laataston grafiikat.";
+    return;
+  }
   const z = V.laatastoZoom;
   c.width = 512 * z; c.height = 512 * z;
   const k = c.getContext("2d");
@@ -1102,15 +1120,19 @@ function piirraLaatastoKangas() {
   }
 }
 $("laatastokangas").addEventListener("mousemove", (e) => {
+  if (!laatasto) return;
   const r = e.target.getBoundingClientRect(), z = V.laatastoZoom;
   const n = Math.floor((e.clientY - r.top) / (16 * z)) * 32 + Math.floor((e.clientX - r.left) / (16 * z));
+  if (n < 0 || n >= 0x400) return;
   const kaytossa = Object.entries(S.merkit).filter(([, m]) => m.ruudut.some(([s]) => (s & 0x3FF) === n)).map(([m]) => `'${m}'`);
   $("laattainfo").textContent = `Laatta ${hex(n, 3)}${n < 0x100 ? " (CRE, yhteinen kaikille)" : ""}` +
     (kaytossa.length ? ` · merkit ${kaytossa.slice(0, 8).join(" ")}` : " · ei vielä merkkiä");
 });
 $("laatastokangas").addEventListener("click", (e) => {
+  if (!laatasto) return;
   const r = e.target.getBoundingClientRect(), z = V.laatastoZoom;
   const n = Math.floor((e.clientY - r.top) / (16 * z)) * 32 + Math.floor((e.clientX - r.left) / (16 * z));
+  if (n < 0 || n >= 0x400) return;
   if (V.poimitaanUlkonakoa) {
     asetaUlkonako(n);
     valitseValilehti("palikat");
@@ -1349,7 +1371,14 @@ function muutos() {
 
 async function paivitaTeksti() {
   if (!S.huone) return;
-  const d = await api("/api/esikatselu", { nimi: S.huone.nimi, pohja: S.pohja, muutos: muutos() });
+  let d;
+  if (staattinenTila) {
+    const teksti = SAPI.huoneTekstiksi(S.pohja, muutos());
+    const tarkistettu = await SAPI.lueHuone(S.huone.nimi, selainHakija, teksti);
+    d = { teksti, tarkistus: tarkistettu.tarkistus };
+  } else {
+    d = await api("/api/esikatselu", { nimi: S.huone.nimi, pohja: S.pohja, muutos: muutos() });
+  }
   $("tekstiesikatselu").textContent = d.teksti ?? d.viesti;
   const t = d.tarkistus || { ok: false, viesti: d.viesti };
   $("tekstitarkistus").textContent = (t.ok ? "✔ " : "✖ ") + t.viesti;
@@ -1359,6 +1388,7 @@ $("paivitaTeksti").onclick = paivitaTeksti;
 
 async function tallenna(pakota = false) {
   if (!S.huone) return;
+  if (staattinenTila) return tallennaStaattinen();
   tila("Tallennetaan…");
   const d = await api("/api/tallenna", { nimi: S.huone.nimi, pohja: S.pohja, muutos: muutos(), pakota });
   if (d._koodi === 409 && d.ristiriita) {
@@ -1377,7 +1407,130 @@ async function tallenna(pakota = false) {
   paivitaMerkkilista();
   if (V.valilehti === "teksti") paivitaTeksti();
 }
+
+async function tallennaStaattinen() {
+  if (!S.huone) return false;
+  const teksti = SAPI.huoneTekstiksi(S.pohja, muutos());
+  const h = await SAPI.lueHuone(S.huone.nimi, selainHakija, teksti);
+  if (!h.tarkistus.ok) {
+    tila("Tallennus epäonnistui", "virhe");
+    await ilmoita("Huoneessa on virhe:\n\n" + h.tarkistus.viesti, "virhe");
+    return false;
+  }
+  let viesti = "";
+  if (tiedostoKahva) {
+    try {
+      const kirjoittaja = await tiedostoKahva.createWritable();
+      await kirjoittaja.write(teksti);
+      await kirjoittaja.close();
+      viesti = `Tallennettu tiedostoon ${omaTiedostoNimi || S.huone.nimi + ".txt"}.`;
+    } catch (v) {
+      tila("Tiedostoon kirjoitus epäonnistui", "virhe");
+      await ilmoita("Tiedostoon kirjoitus epäonnistui:\n\n" + v.message, "virhe");
+      return false;
+    }
+  } else {
+    const ok = SAPI.tallennaLuonnos(S.huone.nimi, teksti);
+    $("palautaHuone").hidden = !!omaTiedostoNimi;
+    viesti = ok
+      ? "Luonnos tallennettu selaimeen. Voit ladata tiedoston 'Lataa .txt' -napilla."
+      : "Selain ei sallinut luonnoksen tallennusta – käytä 'Lataa .txt' -nappia.";
+  }
+  S.huone = h;
+  S.pohja = teksti;
+  paivitaMerkit();
+  S.muutettu = false;
+  $("muuttunut").hidden = true;
+  tila(viesti, "ok");
+  paivitaMerkkilista();
+  if (V.valilehti === "teksti") paivitaTeksti();
+  return true;
+}
+
+async function lataaTxt() {
+  if (!S.huone) return;
+  const teksti = SAPI.huoneTekstiksi(S.pohja, muutos());
+  const h = await SAPI.lueHuone(S.huone.nimi, selainHakija, teksti);
+  if (!h.tarkistus.ok) {
+    const jatka = await ilmoita("Huoneessa on virhe:\n\n" + h.tarkistus.viesti + "\n\nLadataanko .txt silti?", "virhe", [["Lataa silti", true], ["Peruuta", false]]);
+    if (!jatka) return;
+  } else if (!tiedostoKahva) {
+    SAPI.tallennaLuonnos(S.huone.nimi, teksti);
+    if (!omaTiedostoNimi) $("palautaHuone").hidden = false;
+    S.huone = h;
+    S.pohja = teksti;
+    paivitaMerkit();
+    S.muutettu = false;
+    $("muuttunut").hidden = true;
+    paivitaMerkkilista();
+  }
+  const tiedostonimi = omaTiedostoNimi || `${S.huone.nimi.split("/").pop()}.txt`;
+  if (window.showSaveFilePicker) {
+    try {
+      const kahva = await window.showSaveFilePicker({
+        suggestedName: tiedostonimi,
+        types: [{ description: "Huonetiedosto (.txt)", accept: { "text/plain": [".txt"] } }],
+      });
+      const kirjoittaja = await kahva.createWritable();
+      await kirjoittaja.write(teksti);
+      await kirjoittaja.close();
+      tila(`Tallennettu ${kahva.name || tiedostonimi}.`, "ok");
+      return;
+    } catch (v) {
+      if (v && v.name === "AbortError") return;
+    }
+  }
+  SAPI.lataaTiedostona(tiedostonimi, teksti);
+  tila(`Ladattu ${tiedostonimi}.`, "ok");
+}
+
+async function palautaAlkuperainen() {
+  if (!S.huone || omaTiedostoNimi) return;
+  if (!confirm(`Palautetaanko huone '${S.huone.nimi}' alkuperäiseksi? Selaimen tallentama luonnos poistetaan.`)) return;
+  SAPI.poistaLuonnos(S.huone.nimi);
+  S.muutettu = false;
+  $("muuttunut").hidden = true;
+  await avaaHuone(S.huone.nimi);
+  tila(`${S.huone.nimi} palautettu alkuperäiseksi.`, "ok");
+}
+
+async function avaaTxtTiedosto(tiedosto, kahva = null) {
+  if (S.muutettu && !confirm("Huoneessa on tallentamattomia muutoksia. Avataanko tiedosto silti?")) return;
+  try {
+    const teksti = await tiedosto.text();
+    const nimi = tiedosto.name.replace(/\.txt$/i, "");
+    const h = await SAPI.lueHuone(nimi, selainHakija, teksti);
+    tiedostoKahva = kahva;
+    omaTiedostoNimi = tiedosto.name;
+    $("palautaHuone").hidden = true;
+    await asetaHuone(h, `Avattu paikallinen tiedosto: ${tiedosto.name}`);
+  } catch (v) {
+    tila("Tiedoston avaus epäonnistui", "virhe");
+    await ilmoita("Huonetiedostoa ei voitu avata:\n\n" + v.message, "virhe");
+  }
+}
+
+async function avaaPaikallinenTxt() {
+  if (window.showOpenFilePicker) {
+    try {
+      const [kahva] = await window.showOpenFilePicker({
+        types: [{ description: "Huonetiedosto (.txt)", accept: { "text/plain": [".txt"] } }],
+        multiple: false,
+      });
+      await avaaTxtTiedosto(await kahva.getFile(), kahva);
+      return;
+    } catch (v) {
+      if (v && v.name === "AbortError") return;
+    }
+  }
+  $("txtSyote").value = "";
+  $("txtSyote").click();
+}
+
 $("tallenna").onclick = () => tallenna();
+$("lataaTxt").onclick = () => lataaTxt();
+$("avaaTxt").onclick = () => avaaPaikallinenTxt();
+$("palautaHuone").onclick = () => palautaAlkuperainen();
 $("kumoa").onclick = kumoa;
 $("uudelleen").onclick = teeUudelleen;
 
@@ -1413,24 +1566,170 @@ $("tarkistaKaikki").onclick = async () => {
   if (!d.ok) ilmoita(virheet.map((t) => `${t.nimi}: ${t.viesti}`).join("\n"), "virhe");
 };
 
+// --- ROM selaimessa (staattinen tila) --------------------------------------------------------------------------------
+function paivitaRomNapit() {
+  const nappi = $("valitseRom");
+  const poista = $("poistaRom");
+  const kehote = $("romKehote");
+  if (!staattinenTila) return;
+  if (romData) {
+    const lyhyt = romNimi.length > 24 ? romNimi.slice(0, 21) + "…" : romNimi;
+    nappi.textContent = `ROM: ${lyhyt}`;
+    nappi.classList.add("ok");
+    nappi.title = `Ladattu ROM: ${romNimi}. Napsauta vaihtaaksesi ROMin.`;
+    poista.hidden = false;
+    kehote.hidden = true;
+  } else {
+    nappi.textContent = "Valitse ROM (.sfc)";
+    nappi.classList.remove("ok");
+    nappi.title = "Valitse alkuperäinen Super Metroid (.sfc) -ROM selaimessa (tiedostoa ei lähetetä palvelimelle)";
+    poista.hidden = true;
+    kehote.hidden = false;
+  }
+}
+
+async function lataaRomBuffer(buffer, nimi = "Super Metroid.sfc", tallennaMuistiin = true) {
+  const tulos = ROM.tarkistaRom(buffer, nimi);
+  romData = tulos.data;
+  romNimi = tulos.nimi;
+  laatastoValimuisti.clear();
+  if (tallennaMuistiin) await ROM.tallennaRomMuistiin(romData, romNimi);
+  paivitaRomNapit();
+  if (S.huone) await lataaLaatasto();
+  tila(`ROM ladattu: ${romNimi}`, "ok");
+}
+
+async function kasitteleRomTiedosto(tiedosto) {
+  try {
+    await lataaRomBuffer(await tiedosto.arrayBuffer(), tiedosto.name, true);
+  } catch (v) {
+    tila("ROMin lataus epäonnistui", "virhe");
+    await ilmoita("ROMia ei voitu lukea:\n\n" + v.message, "virhe");
+  }
+}
+
+async function poistaRom() {
+  romData = null;
+  romNimi = "";
+  laatasto = null;
+  laatastoValimuisti.clear();
+  await ROM.poistaRomMuistista();
+  paivitaRomNapit();
+  if (S.huone) await lataaLaatasto();
+  tila("ROM poistettu selaimen muistista.");
+}
+
+function asetaPudotusKuuntelijat() {
+  let syvyys = 0;
+  const peite = $("pudotusPeite");
+  window.addEventListener("dragenter", (e) => {
+    if (!e.dataTransfer?.types?.includes("Files")) return;
+    e.preventDefault();
+    syvyys++;
+    peite.hidden = false;
+  });
+  window.addEventListener("dragover", (e) => {
+    if (!e.dataTransfer?.types?.includes("Files")) return;
+    e.preventDefault();
+  });
+  window.addEventListener("dragleave", () => {
+    syvyys = Math.max(0, syvyys - 1);
+    if (syvyys === 0) peite.hidden = true;
+  });
+  window.addEventListener("drop", async (e) => {
+    e.preventDefault();
+    syvyys = 0;
+    peite.hidden = true;
+    const tiedosto = e.dataTransfer?.files?.[0];
+    if (!tiedosto) return;
+    const nimi = tiedosto.name.toLowerCase();
+    if (nimi.endsWith(".sfc") || nimi.endsWith(".smc")) {
+      await kasitteleRomTiedosto(tiedosto);
+    } else if (nimi.endsWith(".txt")) {
+      await avaaTxtTiedosto(tiedosto, null);
+    } else {
+      tila("Pudota Super Metroid -ROM (.sfc/.smc) tai huonetiedosto (.txt).", "virhe");
+    }
+  });
+}
+
+async function aktivoiStaattinenTila() {
+  staattinenTila = true;
+  selainHakija = SAPI.luoSelainHakija("./huoneet/");
+  $("kokeile").hidden = true;
+  $("tarkistaKaikki").hidden = true;
+  $("kokeiluOsa").hidden = true;
+  $("staattinenInfo").hidden = false;
+  $("lataaTxt").hidden = false;
+  $("avaaTxt").hidden = false;
+  $("romOhjain").hidden = false;
+  $("tallenna").title = "Tallenna luonnos selaimeen tai avattuun tiedostoon (Ctrl+S)";
+
+  const avaaRomValitsin = () => { $("romSyote").value = ""; $("romSyote").click(); };
+  $("valitseRom").onclick = avaaRomValitsin;
+  $("romKehoteNappi").onclick = avaaRomValitsin;
+  $("poistaRom").onclick = poistaRom;
+  $("romSyote").onchange = (e) => { const f = e.target.files?.[0]; if (f) kasitteleRomTiedosto(f); };
+  $("txtSyote").onchange = (e) => { const f = e.target.files?.[0]; if (f) avaaTxtTiedosto(f, null); };
+  asetaPudotusKuuntelijat();
+
+  const muistista = await ROM.lataaRomMuistista();
+  if (muistista) {
+    try {
+      const tulos = ROM.tarkistaRom(muistista.data, muistista.nimi);
+      romData = tulos.data;
+      romNimi = tulos.nimi;
+    } catch {
+      await ROM.poistaRomMuistista();
+    }
+  }
+  paivitaRomNapit();
+}
+
 // --- huoneen lataus --------------------------------------------------------------------------------------------------
 function lataaLaatasto() {
+  if (staattinenTila) {
+    if (!romData) {
+      laatasto = null;
+      if (!V.nayta.fysiikka && !fysiikkaAuto) {
+        V.nayta.fysiikka = true;
+        $("nFysiikka").checked = true;
+        fysiikkaAuto = true;
+      }
+      paivitaRomNapit();
+      paivitaKaikki(true); paivitaMerkkilista(); paivitaPalikkalista(); paivitaLeimalista(); paivitaAsetuslomake(); piirraLaatastoKangas();
+      return Promise.resolve();
+    }
+    if (fysiikkaAuto) {
+      fysiikkaAuto = false;
+      V.nayta.fysiikka = false;
+      $("nFysiikka").checked = false;
+    }
+    const n = laatastoNumero();
+    const paletti = S.huone.paletti || {};
+    const kopiot = S.huone.kopiot || {};
+    const avain = JSON.stringify([n, Object.entries(paletti).sort(), Object.entries(kopiot).sort()]);
+    try {
+      if (!laatastoValimuisti.has(avain)) {
+        laatastoValimuisti.set(avain, ROM.laatastoCanvas(romData, n, paletti, kopiot));
+      }
+      laatasto = laatastoValimuisti.get(avain);
+    } catch (v) {
+      laatasto = null;
+      tila("Laataston purku epäonnistui: " + v.message, "virhe");
+    }
+    paivitaKaikki(true); paivitaMerkkilista(); paivitaPalikkalista(); paivitaLeimalista(); paivitaAsetuslomake(); piirraLaatastoKangas();
+    return Promise.resolve();
+  }
   return new Promise((valmis) => {
     const kuva = new Image();
     kuva.onload = () => { laatasto = kuva; paivitaKaikki(true); paivitaMerkkilista(); paivitaPalikkalista(); paivitaLeimalista(); paivitaAsetuslomake(); valmis(); };
     kuva.onerror = () => { tila("Laataston kuvaa ei saatu", "virhe"); valmis(); };
-    kuva.src = `/api/laatasto?n=${hex(laatastoNumero(), 2)}${S.huone.tyyli ? "&tyyli=" + encodeURIComponent(S.huone.tyyli) : ""}`;
+    kuva.src = `./api/laatasto?n=${hex(laatastoNumero(), 2)}${S.huone.tyyli ? "&tyyli=" + encodeURIComponent(S.huone.tyyli) : ""}`;
   });
 }
 
-async function avaaHuone(nimi) {
-  if (S.muutettu && !confirm("Huoneessa on tallentamattomia muutoksia. Vaihdetaanko silti?")) {
-    $("huonevalinta").value = S.huone.nimi;
-    return;
-  }
-  tila(`Avataan ${nimi}…`);
-  const h = await api(`/api/huone?nimi=${encodeURIComponent(nimi)}`);
-  if (h._koodi !== 200) { tila(h.viesti, "virhe"); return; }
+async function asetaHuone(h, tilaViesti = null) {
   S.huone = h; S.pohja = h.teksti;
   S.asetukset = h.asetukset.map((s) => s.slice());
   S.kartta = h.kartta.slice(); S.tausta = h.tausta ? h.tausta.slice() : null;
@@ -1445,16 +1744,60 @@ async function avaaHuone(nimi) {
   $("kJalustat").checked = !!Y.hae1(S.asetukset, "jalustat");
   $("kJalustat").disabled = h.tyyppi !== "vali";
   $("kVihje").disabled = h.tyyppi !== "vali";
-  location.hash = nimi;
-  $("huonevalinta").value = nimi;
   await lataaLaatasto();
   paivitaLeimauslista();
   sovitaNakyma();
-  tila(`${nimi}: ${h.tarkistus.viesti}`, h.tarkistus.ok ? "" : "virhe");
+  if (V.valilehti === "teksti") paivitaTeksti();
+  tila(tilaViesti ?? `${h.nimi}: ${h.tarkistus.viesti}`, h.tarkistus.ok ? "" : "virhe");
+}
+
+async function avaaHuone(nimi) {
+  if (S.muutettu && !confirm("Huoneessa on tallentamattomia muutoksia. Vaihdetaanko silti?")) {
+    $("huonevalinta").value = S.huone.nimi;
+    return;
+  }
+  tila(`Avataan ${nimi}…`);
+  tiedostoKahva = null;
+  omaTiedostoNimi = null;
+  let h, onLuonnos = false;
+  if (staattinenTila) {
+    try {
+      const luonnos = SAPI.haeLuonnos(nimi);
+      onLuonnos = luonnos !== null;
+      h = await SAPI.lueHuone(nimi, selainHakija, luonnos);
+      $("palautaHuone").hidden = !onLuonnos;
+    } catch (v) {
+      tila(v.message, "virhe");
+      return;
+    }
+  } else {
+    h = await api(`./api/huone?nimi=${encodeURIComponent(nimi)}`);
+    if (h._koodi !== 200) { tila(h.viesti, "virhe"); return; }
+  }
+  location.hash = nimi;
+  $("huonevalinta").value = nimi;
+  await asetaHuone(h, `${nimi}${onLuonnos ? " (selaimen luonnos)" : ""}: ${h.tarkistus.viesti}`);
+}
+
+async function tunnistaTilaJaHuoneet() {
+  if (!window.SUPEREDIT_STAATTINEN) {
+    try {
+      const vastaus = await fetch("./api/huoneet");
+      const tyyppi = vastaus.headers.get("content-type") || "";
+      if (vastaus.ok && tyyppi.includes("application/json")) {
+        const data = await vastaus.json();
+        if (data && typeof data === "object" && Object.values(data).some(Array.isArray)) {
+          return { staattinen: false, ryhmat: data };
+        }
+      }
+    } catch { /* ei paikallista palvelinta -> staattinen tila */ }
+  }
+  await aktivoiStaattinenTila();
+  return { staattinen: true, ryhmat: await SAPI.haeHuoneLista("./huoneet.json") };
 }
 
 async function kaynnista() {
-  const ryhmat = await api("/api/huoneet");
+  const { ryhmat } = await tunnistaTilaJaHuoneet();
   const valinta = $("huonevalinta");
   for (const [ryhma, nimet] of Object.entries(ryhmat)) {
     if (ryhma.startsWith("_") || !Array.isArray(nimet) || !nimet.length) continue;
@@ -1470,5 +1813,9 @@ async function kaynnista() {
 }
 
 // Testejä varten: selaimen konsolista tai automaattitestistä
-window.superedit = { S, V, avaaHuone, tallenna, muutos, kumoa, teeUudelleen, valitseKerros, valitseTyokalu, valitseValilehti, valitsePalikka, asetaUlkonako, piilotaKohta, sovitaNakyma, paivitaKaikki };
+window.superedit = {
+  S, V, avaaHuone, tallenna, lataaTxt, palautaAlkuperainen, lataaRomBuffer, poistaRom,
+  muutos, kumoa, teeUudelleen, valitseKerros, valitseTyokalu, valitseValilehti, valitsePalikka, asetaUlkonako, piilotaKohta, sovitaNakyma, paivitaKaikki,
+  onStaattinen: () => staattinenTila,
+};
 kaynnista();

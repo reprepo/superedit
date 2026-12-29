@@ -1,6 +1,7 @@
 # Välimuisti, varmuuskopiot ja Pythonin tiedostot
 .valimuisti/
 varmuuskopiot/
+_site/
 __pycache__/
 *.pyc
 *.sfc

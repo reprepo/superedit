@@ -85,3 +85,16 @@ main { flex: 1; display: flex; min-height: 0; }
   background: #262a33; border: 1px solid var(--reuna); border-radius: 6px; padding: 12px 16px; box-shadow: 0 8px 30px #000a; white-space: pre-wrap; font-size: 12px; }
 .ilmoitus.virhe { border-color: var(--virhe); } .ilmoitus.ok { border-color: var(--ok); }
 .ilmoitus button { margin-top: 10px; }
+
+.rom-ohjain { display: inline-flex; gap: 4px; align-items: center; }
+.rom-ohjain[hidden] { display: none; }
+.rom-nappi.ok { background: #23422b; border-color: var(--ok); color: #d8f8e1; }
+.rom-kehote { position: absolute; left: 12px; right: 12px; top: 10px; z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between;
+  background: rgba(30, 33, 40, 0.94); border: 1px solid var(--korostus); border-radius: 6px; padding: 8px 12px; font-size: 12px; box-shadow: 0 4px 18px #0009; }
+.rom-kehote[hidden] { display: none; }
+.rom-kehote code { background: #12141a; padding: 1px 4px; border-radius: 3px; }
+.pudotus-peite { position: absolute; inset: 10px; z-index: 8; display: flex; align-items: center; justify-content: center;
+  background: rgba(20, 35, 65, 0.85); border: 2px dashed #6b9bff; border-radius: 8px; color: #fff; font-size: 16px; font-weight: 600; pointer-events: none; }
+.pudotus-peite[hidden] { display: none; }
+.staattinen-info p { margin: 4px 0; color: var(--himmea); font-size: 11px; line-height: 1.4; }
+.staattinen-info code { color: var(--teksti); }

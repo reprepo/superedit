@@ -1,0 +1,65 @@
+name: Julkaise GitHub Pagesiin
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kokoa staattinen sivusto
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          cp -r staattinen _site/staattinen
+          cp -r huoneet _site/huoneet
+          touch _site/.nojekyll
+          python3 - <<'EOF'
+          import json
+          from pathlib import Path
+
+          # Kopioi index.html juureen ja aseta staattisen tilan lippu (ei turhaa /api/huoneet-kutsua)
+          html = Path("staattinen/index.html").read_text(encoding="utf-8")
+          skripti = '<script type="module" src="./staattinen/editori.js"></script>'
+          assert skripti in html, "editori.js-skriptiä ei löytynyt index.html:stä"
+          html = html.replace(skripti, '<script>window.SUPEREDIT_STAATTINEN = true;</script>\n' + skripti, 1)
+          Path("_site/index.html").write_text(html, encoding="utf-8")
+
+          kansio = Path("huoneet")
+          ryhmat = {"Välihuoneet": [], "Muut huoneet": [], "Training Grounds (tg/)": []}
+          for p in sorted(kansio.glob("*.txt"), key=lambda p: (len(p.stem), p.stem)):
+              if p.name.startswith("_"):
+                  continue
+              ryhmat["Välihuoneet" if p.stem.startswith("vali_") else "Muut huoneet"].append(p.stem)
+          for ali in sorted(q for q in kansio.iterdir() if q.is_dir()):
+              ryhma = ryhmat.setdefault("Training Grounds (tg/)" if ali.name == "tg" else f"{ali.name}/", [])
+              ryhma += [f"{ali.name}/{p.stem}" for p in sorted(ali.glob("*.txt")) if not p.name.startswith("_")]
+          Path("_site/huoneet.json").write_text(json.dumps(ryhmat, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          EOF
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
