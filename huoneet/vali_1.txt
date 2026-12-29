@@ -5,7 +5,6 @@ laatasto 6
 varjo 44 27
 ovi vasen 22 0
 ovi oikea 23 1
-jalustat 23 14 18 22
 pylvas 19D 19D 19D
 viesti 10
 musiikki F 5
@@ -16,6 +15,7 @@ vihje 1 16 15
 vihje 2 1 2
 # Vaikea: vasemman oven yllä ammuttava katto, seinähypyillä ylös ja mockball murenevan lattian yli
 vihje 3 41 11
+valo 16
 
 [merkit]
 . FF
@@ -99,15 +99,15 @@ koynnos2:
 
 [kartta]
 ABBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBC
-VNMMMMMMMMMMMMMMMMMMMMMMLEEEEEEEEEEEEEEEEEEEEEEU
-V.......................MEEEEEEEEEEEEEEEEEEEEEEU
-VEEE........NMMMMMMMML..MEEEEEEEEEEEEEEEEEEEEEEU
-VEEEggggggggKEEEEEEEEJ..MEEEEEEEEEEEEEEEEEEEEEEU
-VEEEEEEEEEEEEEEEEEEEEJ..MEEEEEEEEEEEEEEEEEEEEEEU
-VEEEIHIHHHHHHHHHHHHHHH..MEEEEEEEEEEEEEEEEEEEEEEU
-VEEJ....................MEEEEEEEEEEEEEEEEEEEEEEU
-VEEJ....................MEEEEEEEEEEEEEEEEEEEEEEU
-VEEJ....................MEEEEEEEEEEEEEEEEEEEEEEU
+VNMMMMMMMMMMMMMMMMMMMMMLKEEEEEEEEEEEEEEEEEEEEEEU
+V.......................KEEEEEEEEEEEEEEEEEEEEEEU
+VEEE........NMMMMMMMML..KEEEEEEEEEEEEEEEEEEEEEEU
+VEEEggggggggKEEEEEEEEJ..KEEEEEEEEEEEEEEEEEEEEEEU
+VEEEEEEEEEEEEEEEEEEEEJ..KEEEEEEEEEEEEEEEEEEEEEEU
+VEEEIHIHHHHHHHHHHHHHHH..KEEEEEEEEEEEEEEEEEEEEEEU
+VEEJ....................KEEEEEEEEEEEEEEEEEEEEEEU
+VEEJ....................KEEEEEEEEEEEEEEEEEEEEEEU
+VEEJ....................KEEEEEEEEEEEEEEEEEEEEEEU
 VEEJ....................NMMMMMMMMMMMMMMMMLKEEEEU
 VEEJ......................................KEEEEU
 VEEJ..NMMMMMMMMMMMMMMMMMqqqqqqqML....NNNNNKEEEEU
@@ -134,32 +134,32 @@ SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS
 [tausta]
 bbbbbbbwaaaaaaaawaaaaaawaaaawaaaaaaaaavaaaaavaaa
 bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbb*aaaaaavaaaaavaaa
-ab+aaaawaabaaaaawaaaaaawaaaavaaaaaaaaavaaaaavaaa
+ab+aaaawaab*aaaawaa*aaawaaaavaaaaaaaaavaaaaavaaa
 baabbbbvbbbbbbbbvbbbbbbvbbbavaaaaaaaaavaa*aavaaa
-abaaaaavaaaaaaaavaaaaaavaaaav*aaaaaaaavaaaaavaaa
+abaaaaavaaaaaaaavaaaaa*vaaaav*aaaaaaaavaaaaavaaa
 +babbbbv+bbbbbbbvbbbbbbvbbbbvbbbaaaaaava*aaavaaa
 bbabaaawaaaaaaaawaaa*aawaaaawaaaaaaaaavaaaaavaaa
 bbabbbbvbbbbbbbbvbbbbbbvbbb*vbbbaaaaaavaaaaavaaa
-bbabaa+waaaaaaaawaaaaaawaaaawaaaaaaaaavaaaaavaaa
+bbabaa+waaaaaaaawaaa*aawaaaawaaaaaaaaavaaaaavaaa
 bbbbbbbvbbbb*bbbvbbbbbbvbbbbvbbbaaaaaavaaaaavaaa
-bbbbbbbwaaaaaaaawaaaaaawa*aawaaaaaaaaavaaaaavaaa
-bbbb+bbwbbbbbbbbwbbbbbbwbbaavaaaaaa*aavaaaaavaaa
+bbbbbbbwaaaaaaaawaaaa*awa*aawaaaaaaaaavaaaaavaaa
+bbbb+bbwbbbbbbbbw*bbbbbwbbaavaaaaaa*aava*aaavaaa
 bbbbbbbvaaaaaaaavaa*aaavaaaavaaaaaaaaavaaaaavaaa
 bbbbbbbvbbabbbbbvbbbbbbvIHHIIHIbaaaaaava*aaavaaa
 ab+baabvaaaaaaaawaaaaaawaaaawaaaaaaaaavaaaaavaaa
-bbbbbbbEEEEEEEEEEbbbbbbvbbbbvbbbaaaaaavaaaaavaaa
-aaabaabvaaaaaaaawaaaa*awaaaawaaaaaaaaavaaaaavaaa
-+bbbbbbvbbbbbbbbvbbbbbbvbbbbvbbbaaaa*avaaaaavaaa
+bbbbbbbEEEEEEEEE*bbbbbbvbbbbvb*baaaaaavaaaaavaaa
+aaaba*bvaaaaaaaawaaaa*awaaaawaaaaaaaaavaaaaavaaa
++bbbbbbvbbbbbbbbvbbbbbbv*bbbvbbbaaaa*avaaaaavaaa
 aaabaabwaaaaaaaawaaaaaawaaaawaaaaaaaaavaaaaavaaa
 Nbbbaabvbbbabbbbvbb*bbbvbbbbvbbbaaaaaavaaaaavaaa
-aaaaaaawaaaaaaaawaaaaaawaaaawaaaaaaaaavaaaaavaaa
-bbbbbbbvbbbbbbbbvbbbbbbvbbbbvb*baaaaaavaaaaavaaa
+aa*aaaawaaaaaa*awaaaaaawaaaawaaaaaaaa*vaaaa*vaaa
+bbbbbbbvb*bbbbbbvbbbb*bvbb*bvb*baa*aaavaaaaav*aa
 aaaaaaawaaaaaaaav*aaaaawaaaawaaaaaaaaavaaaaavaaa
-bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbbaaaaaavaa*aavaaa
-aaaaaaawaaaaaaaawaaaaaawbbbbwaaaaaaaaavaaaaavaaa
-bbbbbbbvbaaaabb*vbbbbbbvbbbbvbbbaaaaaavaaaaavaaa
-aaaaaaavaaaaaaaavbbbbbbvbbbbvaaaaaaaaavaaaaavaaa
-aaaaaaavaaaaaaaavbbbbbbvbbbbv,aaaaaaaavaaaaavaaa
+bb*bbbbvbbbbbbbbvbbbbbbvbbbbvbbb*aaaaavaa*aavaaa
+aaaaaaawaaaaaaaawaaaa*awbbbbwaaaaaa*aavaaaaavaaa
+bbbbb*bvbaaaabb*vbbbbbbvbbbbvb*baaaaaavaaaaavaaa
+aaaaaaavaaaaaaaavbbbbbbvbbbbvaaaaaaaaavaaa*av*aa
+aaaaaaavaaaaa*aavb*bbbbvbbbbv,aaaaaaaavaaaaavaaa
 aaaaaaavaaaaaaaawaaaaaawaaaavaaaaaaaaavaaaaavaaa
 bbbbbabvbbbbbbbbvbbbbbbvbbbbvbbbaaaaaavaaaaavaaa
 aaaaaaawaaaaaaaawaaaaaawaaaawaaaaaaaaavaaaaavaaa
@@ -170,3 +170,8 @@ bbbbbbbvbbbbbbbbvbbbbbbvbbbbvbbbaaaaaavaaaaavaaa
 19 27 kukat
 25 24 kukka
 4 23 kukka
+31 25 kukat
+8 11 kukat
+20 11 kukat
+37 11 kukat
+13 2 kukat
