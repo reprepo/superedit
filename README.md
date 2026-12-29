@@ -89,6 +89,7 @@ Valinnat:
 | `varmuuskopiot/` | Automaattiset varmuuskopiot ennen tallennusta (ei gitissä) |
 | `.valimuisti/` | Laatastojen PNG-välimuisti ja kokeilu-ROMin lähdekoodikopio (ei gitissä) |
 | `testit/` | `aja.py`, `test_malli.py`, `test_ydin.py`, `test_palvelin.py`, `test_kokeilu.py`, `selain.mjs` |
+| `GITHUB_PAGES.md` | Ohjeet Supereditin julkaisuun GitHub Pagesiin (staattinen selaintila ja Actions-työnkulku) |
 
 ## Testit
 
