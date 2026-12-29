@@ -1,4 +1,5 @@
 # Välihuone 6, ennen Draygonia: hiekkaan hautautunut sali ja rikkinäisiä tykkejä.
+merkisto _laatasto_B.txt
 koko 2 2
 laatasto B
 varjo 28 26

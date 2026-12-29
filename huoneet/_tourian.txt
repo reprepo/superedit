@@ -1,4 +1,5 @@
 # Tourianin laatat (laatasto D): viimeinen käytävä.
+merkisto _laatasto_D.txt
 
 [merkit]
 . FF

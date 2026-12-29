@@ -23,6 +23,7 @@ const V = {
   aloitus: null, asetetaanAloitusta: false, valilyonti: false, laatastoZoom: 2, valilehti: "merkit",
 };
 let laatasto = null;            // laataston kuva (512x512, 32 laattaa rivillä)
+let eiTyhjatLaatat = null;      // Set<number> laataston laatoista, joissa on näkyviä pikseleitä
 let staattinenTila = false;     // true = GitHub Pages / staattinen selaintila ilman Python-palvelinta
 let romData = null;             // käyttäjän valitsema Super Metroid -ROM (Uint8Array)
 let romNimi = "";
@@ -31,6 +32,7 @@ let tiedostoKahva = null;       // File System Access API -kahva käyttäjän av
 let omaTiedostoNimi = null;
 let fysiikkaAuto = false;
 const laatastoValimuisti = new Map();
+const eiTyhjatValimuisti = new WeakMap();
 const kerrosKuva = document.createElement("canvas");
 const kangas = $("kangas"), ctx = kangas.getContext("2d");
 
@@ -162,11 +164,54 @@ function laatastoNumero() {
   return r ? parseInt(r[1], 16) : 0;
 }
 
+function onLaatastoMerkisto(lahde) {
+  return /(^|\/)_laatasto_[^/]+\.txt$/.test(lahde || "");
+}
+
+function etsiPrioriteetti(lahde) {
+  if (lahde === "oma") return 0;
+  if (lahde === "uusi") return 3;
+  return onLaatastoMerkisto(lahde) ? 2 : 1;
+}
+
+function skannaaEiTyhjatLaatat(kuva) {
+  if (!kuva) return null;
+  if (eiTyhjatValimuisti.has(kuva)) return eiTyhjatValimuisti.get(kuva);
+  try {
+    const c = document.createElement("canvas");
+    c.width = 512; c.height = 512;
+    const k = c.getContext("2d");
+    k.drawImage(kuva, 0, 0);
+    const data = k.getImageData(0, 0, 512, 512).data;
+    const eiTyhjat = new Set();
+    for (let n = 0; n < 0x400; n++) {
+      const tx = (n % 32) * 16, ty = Math.floor(n / 32) * 16;
+      let loytyi = false;
+      for (let y = 0; y < 16 && !loytyi; y++) {
+        let i = ((ty + y) * 512 + tx) * 4 + 3;
+        for (let x = 0; x < 16; x++, i += 4) {
+          if (data[i] > 0) { loytyi = true; break; }
+        }
+      }
+      if (loytyi) eiTyhjat.add(n);
+    }
+    eiTyhjatValimuisti.set(kuva, eiTyhjat);
+    return eiTyhjat;
+  } catch {
+    return null;
+  }
+}
+
 // --- merkit ----------------------------------------------------------------------------------------------------------
 function etsiTaiLuoMerkki(ruudut, vainLaatta) {
   const ehdokkaat = Object.entries(S.merkit).filter(([, m]) => Y.samatRuudut(m.ruudut, ruudut, vainLaatta));
-  // Huoneen omat ja merkistön merkit ennen uusia, ja tyhjä/ilma ensin taustalle
-  ehdokkaat.sort(([, a], [, b]) => (a.lahde === "uusi") - (b.lahde === "uusi"));
+  // Huoneen omat -> kuratoitu merkistö -> täysi laatastomerkistö -> uusi; taustalle ilma ennen kiinteää
+  ehdokkaat.sort(([, a], [, b]) => {
+    const p = etsiPrioriteetti(a.lahde) - etsiPrioriteetti(b.lahde);
+    if (p) return p;
+    if (vainLaatta) return (Y.tyyppi(a.ruudut[0][0]) !== 0) - (Y.tyyppi(b.ruudut[0][0]) !== 0);
+    return 0;
+  });
   if (ehdokkaat.length) return ehdokkaat[0][0];
   const kaytossa = new Set([...Object.keys(S.merkit), "#", " "]);
   const merkki = Y.vapaaMerkki(kaytossa);
@@ -1043,50 +1088,124 @@ $("poimiUlkonako").onclick = () => {
 $("tyhjennaUlkonako").onclick = () => asetaUlkonako(null);
 
 // Merkit
+let merkkiTarkkailija = null;
+const AINA_NAKYVAT_LAATAT = new Set([0x44, 0x80, 0x81, 0xFF]);
+
+function piirraMerkkiKuva(c, ruudut) {
+  const k = c.getContext("2d");
+  k.imageSmoothingEnabled = false;
+  if (ruudut.length === 1) piirraLaatta(k, ruudut[0][0], 0, 0, 32);
+  else ruudut.slice(0, 4).forEach(([s], i) => piirraLaatta(k, s, (i % 2) * 16, Math.floor(i / 2) * 16, 16));
+}
+
 function paivitaMerkkilista() {
   const lista = $("merkkilista");
   const haku = $("merkkihaku").value.trim().toLowerCase();
+  const suodatin = $("merkkisuodatin")?.value || "kaikki";
+  const piilotaTyhjat = $("merkitPiilotaTyhjat")?.checked ?? true;
   const maarat = kaytetytMerkit();
+  if (merkkiTarkkailija) { merkkiTarkkailija.disconnect(); merkkiTarkkailija = null; }
   lista.innerHTML = "";
-  const jarjestys = { oma: 0, uusi: 2 };
-  const merkit = Object.entries(S.merkit).sort(([a, x], [b, y]) => ((jarjestys[x.lahde] ?? 1) - (jarjestys[y.lahde] ?? 1)) || a.localeCompare(b));
-  for (const [m, maar] of merkit) {
-    if (haku && !(m.toLowerCase() === haku || maar.teksti.toLowerCase().includes(haku))) continue;
-    const k = document.createElement("div");
-    k.className = "kohta";
-    k.dataset.merkki = m;
-    k.appendChild(pikkukuva(maar.ruudut));
-    const merkki = document.createElement("span"); merkki.className = "merkki"; merkki.textContent = m;
-    const kuvaus = document.createElement("div"); kuvaus.className = "kuvaus";
-    const ep = Y.tunnistaErikoispalikka(maar.ruudut[0][0], maar.ruudut[0][1]);
-    const lahde = maar.lahde === "oma" ? "huoneen oma" : maar.lahde === "uusi" ? "uusi (tallentamatta)" : maar.lahde;
-    kuvaus.innerHTML = `<div>${maar.teksti}</div><div class="lahde">${lahde} · ${maarat[m] || 0} kpl${ep && ep.piilotettu ? " · piilotettu" : ""}</div>`;
-    k.append(merkki, kuvaus);
-    if (ep) {
-      const tunnus = document.createElement("span");
-      tunnus.className = "tunnus";
-      tunnus.style.setProperty("--v", ep.vari);
-      tunnus.textContent = ep.lyhyt;
-      tunnus.title = ep.nimi + (ep.piilotettu ? " (piilotettu)" : "");
-      k.appendChild(tunnus);
+
+  const omat = [];
+  const laatastoMerkit = [];
+  for (const [m, maar] of Object.entries(S.merkit)) {
+    const onLaatasto = onLaatastoMerkisto(maar.lahde);
+    if (suodatin === "omat" && onLaatasto) continue;
+    if (suodatin === "laatasto" && !onLaatasto) continue;
+    const laattaNro = maar.ruudut[0][0] & 0x3FF;
+    if (onLaatasto && piilotaTyhjat && eiTyhjatLaatat && !eiTyhjatLaatat.has(laattaNro) && !AINA_NAKYVAT_LAATAT.has(laattaNro) && !maarat[m]) {
+      continue;
     }
-    k.onclick = () => {
-      if (V.poimitaanUlkonakoa) {
-        asetaUlkonako(maar.ruudut[0][0] & 0xFFF);
-        valitseValilehti("palikat");
-        return;
-      }
-      V.sivellin = { laji: "merkki", merkki: m };
-      V.peiliH = V.peiliV = false;
-      if (V.kerros !== "kartta" && V.kerros !== "tausta") valitseKerros("kartta");
-      if (V.tyokalu === "pipetti" || V.tyokalu === "kumi" || V.tyokalu === "piilota") V.tyokalu = "kyna";
-      paivitaTyokalut();
-    };
-    lista.appendChild(k);
+    if (haku) {
+      const creTag = laattaNro < 0x100 ? "cre" : "";
+      if (!(m.toLowerCase() === haku || maar.teksti.toLowerCase().includes(haku) || (creTag && creTag.includes(haku)))) continue;
+    }
+    (onLaatasto ? laatastoMerkit : omat).push([m, maar]);
   }
+
+  const jarjestys = { oma: 0, uusi: 2 };
+  omat.sort(([a, x], [b, y]) => ((jarjestys[x.lahde] ?? 1) - (jarjestys[y.lahde] ?? 1)) || a.localeCompare(b));
+  laatastoMerkit.sort(([, x], [, y]) => (x.ruudut[0][0] & 0x3FF) - (y.ruudut[0][0] & 0x3FF));
+
+  const kuvaRuudut = new WeakMap();
+  if (typeof IntersectionObserver !== "undefined") {
+    merkkiTarkkailija = new IntersectionObserver((osumat) => {
+      for (const o of osumat) {
+        if (!o.isIntersecting) continue;
+        const ruudut = kuvaRuudut.get(o.target);
+        if (ruudut) {
+          piirraMerkkiKuva(o.target, ruudut);
+          kuvaRuudut.delete(o.target);
+          merkkiTarkkailija.unobserve(o.target);
+        }
+      }
+    }, { root: $("v-merkit"), rootMargin: "240px 0px" });
+  }
+
+  const frag = document.createDocumentFragment();
+  let piirrettyHeti = 0;
+
+  const lisaaRyhma = (otsikko, rivit) => {
+    if (!rivit.length) return;
+    if (omat.length && laatastoMerkit.length) {
+      const h = document.createElement("div");
+      h.className = "ryhma-otsikko";
+      h.textContent = `${otsikko} (${rivit.length})`;
+      frag.appendChild(h);
+    }
+    for (const [m, maar] of rivit) {
+      const k = document.createElement("div");
+      k.className = "kohta";
+      k.dataset.merkki = m;
+      const c = document.createElement("canvas");
+      c.width = c.height = 32;
+      if (!merkkiTarkkailija || piirrettyHeti < 36) {
+        piirraMerkkiKuva(c, maar.ruudut);
+        piirrettyHeti++;
+      } else {
+        kuvaRuudut.set(c, maar.ruudut);
+        merkkiTarkkailija.observe(c);
+      }
+      k.appendChild(c);
+      const merkki = document.createElement("span"); merkki.className = "merkki"; merkki.textContent = m;
+      const kuvaus = document.createElement("div"); kuvaus.className = "kuvaus";
+      const ep = Y.tunnistaErikoispalikka(maar.ruudut[0][0], maar.ruudut[0][1]);
+      const lahde = maar.lahde === "oma" ? "huoneen oma" : maar.lahde === "uusi" ? "uusi (tallentamatta)" : maar.lahde;
+      kuvaus.innerHTML = `<div>${maar.teksti}</div><div class="lahde">${lahde} · ${maarat[m] || 0} kpl${ep && ep.piilotettu ? " · piilotettu" : ""}</div>`;
+      k.append(merkki, kuvaus);
+      if (ep) {
+        const tunnus = document.createElement("span");
+        tunnus.className = "tunnus";
+        tunnus.style.setProperty("--v", ep.vari);
+        tunnus.textContent = ep.lyhyt;
+        tunnus.title = ep.nimi + (ep.piilotettu ? " (piilotettu)" : "");
+        k.appendChild(tunnus);
+      }
+      k.onclick = () => {
+        if (V.poimitaanUlkonakoa) {
+          asetaUlkonako(maar.ruudut[0][0] & 0xFFF);
+          valitseValilehti("palikat");
+          return;
+        }
+        V.sivellin = { laji: "merkki", merkki: m };
+        V.peiliH = V.peiliV = false;
+        if (V.kerros !== "kartta" && V.kerros !== "tausta") valitseKerros("kartta");
+        if (V.tyokalu === "pipetti" || V.tyokalu === "kumi" || V.tyokalu === "piilota") V.tyokalu = "kyna";
+        paivitaTyokalut();
+      };
+      frag.appendChild(k);
+    }
+  };
+
+  lisaaRyhma("Huoneen ja merkistön merkit", omat);
+  lisaaRyhma("Laataston tekstuurit (000–3FF)", laatastoMerkit);
+  lista.appendChild(frag);
   paivitaTyokalut();
 }
 $("merkkihaku").oninput = paivitaMerkkilista;
+if ($("merkkisuodatin")) $("merkkisuodatin").onchange = paivitaMerkkilista;
+if ($("merkitPiilotaTyhjat")) $("merkitPiilotaTyhjat").onchange = paivitaMerkkilista;
 
 // Laatasto
 function piirraLaatastoKangas() {
@@ -1124,7 +1243,10 @@ $("laatastokangas").addEventListener("mousemove", (e) => {
   const r = e.target.getBoundingClientRect(), z = V.laatastoZoom;
   const n = Math.floor((e.clientY - r.top) / (16 * z)) * 32 + Math.floor((e.clientX - r.left) / (16 * z));
   if (n < 0 || n >= 0x400) return;
-  const kaytossa = Object.entries(S.merkit).filter(([, m]) => m.ruudut.some(([s]) => (s & 0x3FF) === n)).map(([m]) => `'${m}'`);
+  const kaytossa = Object.entries(S.merkit)
+    .filter(([, m]) => m.ruudut.some(([s]) => (s & 0x3FF) === n))
+    .sort(([, a], [, b]) => etsiPrioriteetti(a.lahde) - etsiPrioriteetti(b.lahde))
+    .map(([m]) => `'${m}'`);
   $("laattainfo").textContent = `Laatta ${hex(n, 3)}${n < 0x100 ? " (CRE, yhteinen kaikille)" : ""}` +
     (kaytossa.length ? ` · merkit ${kaytossa.slice(0, 8).join(" ")}` : " · ei vielä merkkiä");
 });
@@ -1612,6 +1734,7 @@ async function poistaRom() {
   romData = null;
   romNimi = "";
   laatasto = null;
+  eiTyhjatLaatat = null;
   laatastoValimuisti.clear();
   await ROM.poistaRomMuistista();
   paivitaRomNapit();
@@ -1691,6 +1814,7 @@ function lataaLaatasto() {
   if (staattinenTila) {
     if (!romData) {
       laatasto = null;
+      eiTyhjatLaatat = null;
       if (!V.nayta.fysiikka && !fysiikkaAuto) {
         V.nayta.fysiikka = true;
         $("nFysiikka").checked = true;
@@ -1714,8 +1838,10 @@ function lataaLaatasto() {
         laatastoValimuisti.set(avain, ROM.laatastoCanvas(romData, n, paletti, kopiot));
       }
       laatasto = laatastoValimuisti.get(avain);
+      eiTyhjatLaatat = skannaaEiTyhjatLaatat(laatasto);
     } catch (v) {
       laatasto = null;
+      eiTyhjatLaatat = null;
       tila("Laataston purku epäonnistui: " + v.message, "virhe");
     }
     paivitaKaikki(true); paivitaMerkkilista(); paivitaPalikkalista(); paivitaLeimalista(); paivitaAsetuslomake(); piirraLaatastoKangas();
@@ -1723,8 +1849,8 @@ function lataaLaatasto() {
   }
   return new Promise((valmis) => {
     const kuva = new Image();
-    kuva.onload = () => { laatasto = kuva; paivitaKaikki(true); paivitaMerkkilista(); paivitaPalikkalista(); paivitaLeimalista(); paivitaAsetuslomake(); valmis(); };
-    kuva.onerror = () => { tila("Laataston kuvaa ei saatu", "virhe"); valmis(); };
+    kuva.onload = () => { laatasto = kuva; eiTyhjatLaatat = skannaaEiTyhjatLaatat(kuva); paivitaKaikki(true); paivitaMerkkilista(); paivitaPalikkalista(); paivitaLeimalista(); paivitaAsetuslomake(); valmis(); };
+    kuva.onerror = () => { eiTyhjatLaatat = null; tila("Laataston kuvaa ei saatu", "virhe"); valmis(); };
     kuva.src = `./api/laatasto?n=${hex(laatastoNumero(), 2)}${S.huone.tyyli ? "&tyyli=" + encodeURIComponent(S.huone.tyyli) : ""}`;
   });
 }
@@ -1740,7 +1866,10 @@ async function asetaHuone(h, tilaViesti = null) {
   $("kursori").textContent = "";
   $("muuttunut").hidden = true;
   paivitaMerkit(); paivitaKoko();
-  V.sivellin = { laji: "merkki", merkki: Object.keys(S.merkit).find((m) => m !== "." && S.merkit[m].lahde === "oma") || Object.keys(S.merkit)[0] || "." };
+  const oletusMerkki = Object.entries(S.merkit)
+    .filter(([m]) => m !== ".")
+    .sort(([, a], [, b]) => etsiPrioriteetti(a.lahde) - etsiPrioriteetti(b.lahde))[0]?.[0] || ".";
+  V.sivellin = { laji: "merkki", merkki: oletusMerkki };
   $("kJalustat").checked = !!Y.hae1(S.asetukset, "jalustat");
   $("kJalustat").disabled = h.tyyppi !== "vali";
   $("kVihje").disabled = h.tyyppi !== "vali";

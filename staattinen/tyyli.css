@@ -66,6 +66,9 @@ main { flex: 1; display: flex; min-height: 0; }
 .ulkonako-esikatselu canvas { image-rendering: pixelated; border: 1px solid #555; background: #000; }
 .ulkonako-napit { display: inline-flex; gap: 4px; margin-left: auto; }
 #merkkihaku { width: 100%; margin-bottom: 6px; }
+.merkit-suodatin { font-size: 12px; justify-content: space-between; margin-bottom: 6px; }
+.merkit-suodatin select { flex: 1; min-width: 0; }
+.merkit-suodatin label { white-space: nowrap; }
 .laatastokehys { overflow: auto; border: 1px solid var(--reuna); flex: 1; min-height: 200px; }
 #laatastokangas { image-rendering: pixelated; display: block; cursor: pointer; }
 #tekstiesikatselu { flex: 1; margin: 6px 0 0; padding: 6px; background: #0e1014; border: 1px solid var(--reuna); overflow: auto; font: 12px/1.25 monospace; white-space: pre; }

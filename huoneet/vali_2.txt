@@ -1,4 +1,5 @@
 # Välihuone 2, ennen Kraidia: sininen luola, jonka lattia tärisee Samuksen askelista.
+merkisto _laatasto_7.txt
 koko 2 2
 laatasto 7
 varjo 27 26

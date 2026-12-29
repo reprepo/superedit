@@ -1,7 +1,7 @@
 // Node-testi staattinen/rom.js- ja staattinen/staattinen_api.js -moduuleille.
 // Ajetaan suoraan `node testit/staattinen_testi.mjs` tai testit/test_staattinen.py:n kautta.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as ROM from "../staattinen/rom.js";
 import * as SAPI from "../staattinen/staattinen_api.js";
@@ -106,6 +106,23 @@ if (komento === "laatasto") {
   const hVihje = await SAPI.lueHuone("vali_1", hae, huonoVihje);
   assert.equal(hVihje.tarkistus.ok, false);
   assert.match(hVihje.tarkistus.viesti, /seinän sisällä/);
+
+  // Kaikissa huoneissa (ml. tg/) on käytössä kaikki laataston laatat 000–3FF ja huone kääntyy virheettä
+  const kaikkiNimet = [
+    ...readdirSync(huoneetKansio).filter((f) => f.endsWith(".txt") && !f.startsWith("_")).map((f) => f.slice(0, -4)),
+    ...readdirSync(join(huoneetKansio, "tg")).filter((f) => f.endsWith(".txt") && !f.startsWith("_")).map((f) => "tg/" + f.slice(0, -4)),
+  ];
+  assert.ok(kaikkiNimet.length > 200);
+  for (const nimi of kaikkiNimet) {
+    const h = await SAPI.lueHuone(nimi, hae);
+    assert.deepEqual(h.virheet, [], `${nimi}: ${h.virheet}`);
+    assert.equal(h.tarkistus.ok, true, `${nimi}: ${h.tarkistus.viesti}`);
+    const laatat = new Set();
+    for (const m of Object.values(h.merkit)) {
+      for (const [sana] of m.ruudut) laatat.add(sana & 0x3FF);
+    }
+    assert.equal(laatat.size, 1024, `${nimi}: vain ${laatat.size}/1024 laattaa`);
+  }
 
   console.log("Staattisen tilan yksikkötestit: OK");
 }

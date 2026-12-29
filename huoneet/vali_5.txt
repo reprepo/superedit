@@ -1,4 +1,5 @@
 # Välihuone 5, ennen Botwoonia: lasiputki veden alla. Jokin pitkä ui lasin takana.
+merkisto _laatasto_B.txt
 koko 2 2
 laatasto B
 varjo 27 26

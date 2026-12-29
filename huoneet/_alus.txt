@@ -1,4 +1,5 @@
 # Wrecked Shipin laatat (laatastot 4 = virta päällä, 5 = virta pois). Ehjä, puhdas huone.
+merkisto _laatasto_4.txt
 
 [merkit]
 . FF

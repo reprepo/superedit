@@ -1,4 +1,6 @@
 # Mother Brainin huone (laatasto E), kun lasi ja putket ovat poissa. Taustan piirtää pelin oma rutiini.
+merkisto _laatasto_E.txt
+
 [merkit]
 . FF
 0 044 kiintea

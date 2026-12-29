@@ -1,4 +1,5 @@
 # Vanhan Tourianin metallihuone (laatasto 2): aloituskammio ja tuloshuone.
+merkisto _laatasto_2.txt
 
 [merkit]
 . FF

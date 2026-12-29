@@ -1,4 +1,5 @@
 # Välihuone 7, ennen Golden Torizoa: patsassali. Yksi patsas puuttuu jalustaltaan.
+merkisto _laatasto_9.txt
 koko 2 2
 laatasto 9
 varjo 12 26

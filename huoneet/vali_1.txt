@@ -1,4 +1,5 @@
 # Välihuone 1, ennen Spore Spawnia: umpeen kasvanut Chozo-kasvihuone.
+merkisto _laatasto_6.txt
 koko 3 2
 laatasto 6
 varjo 44 27

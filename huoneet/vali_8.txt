@@ -1,4 +1,5 @@
 # Välihuone 8, ennen Ridleytä: hissikuilu Norfairin syvyyksiin. Seinissä on kynnenjälkiä.
+merkisto _laatasto_A.txt
 koko 3 2
 laatasto A
 varjo 43 26

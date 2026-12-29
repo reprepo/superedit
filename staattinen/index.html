@@ -104,7 +104,15 @@
     <button data-vali="teksti">Teksti</button>
   </nav>
   <div class="vali" id="v-merkit">
-    <input id="merkkihaku" placeholder="Hae merkkiä tai laattaa…">
+    <input id="merkkihaku" placeholder="Hae merkkiä, laattaa tai tyyppiä…">
+    <div class="rivi merkit-suodatin">
+      <select id="merkkisuodatin" title="Suodata näytettävät merkit">
+        <option value="kaikki" selected>Kaikki tekstuurit</option>
+        <option value="omat">Vain huoneen omat</option>
+        <option value="laatasto">Vain laatasto (000–3FF)</option>
+      </select>
+      <label title="Piilota laatastossa täysin läpinäkyvät / tyhjät laattapaikat"><input type="checkbox" id="merkitPiilotaTyhjat" checked> Piilota tyhjät</label>
+    </div>
     <div id="merkkilista" class="lista"></div>
   </div>
   <div class="vali" id="v-palikat">

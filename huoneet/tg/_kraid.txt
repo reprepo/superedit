@@ -1,4 +1,6 @@
 # Kraidin luola (laatasto 1A). Muoto on pelin oma: Kraid rikkoo välikaton ja lattian piikit siitä paikasta itse.
+merkisto _laatasto_1A.txt
+
 [merkit]
 . 110|111
 , 130|131

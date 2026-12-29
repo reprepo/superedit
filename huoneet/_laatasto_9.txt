@@ -1,0 +1,1042 @@
+# Laatasto 9 (Ylä-Norfair): kaikki yhteensopivat laatat 000–3FF ja alueen leimat.
+# Yhteinen täysi laatastomerkistö (000–0FF CRE + 100–3FF laataston omat laatat).
+
+[merkit]
+# CRE (000–0FF): kaikille laatastoille yhteiset laatat
+Ā 000
+ā 001
+Ă 002
+ă 003
+Ą 004
+ą 005
+Ć 006
+ć 007
+Ĉ 008
+ĉ 009
+Ċ 00A
+ċ 00B
+Č 00C
+č 00D
+Ď 00E
+ď 00F
+Đ 010
+đ 011
+Ē 012
+ē 013
+Ĕ 014
+ĕ 015
+Ė 016
+ė 017
+Ę 018
+ę 019
+Ě 01A
+ě 01B
+Ĝ 01C
+ĝ 01D
+Ğ 01E
+ğ 01F
+Ġ 020
+ġ 021
+Ģ 022
+ģ 023
+Ĥ 024
+ĥ 025
+Ħ 026
+ħ 027
+Ĩ 028
+ĩ 029
+Ī 02A
+ī 02B
+Ĭ 02C
+ĭ 02D
+Į 02E
+į 02F
+İ 030
+ı 031
+Ĳ 032
+ĳ 033
+Ĵ 034
+ĵ 035
+Ķ 036
+ķ 037
+ĸ 038
+Ĺ 039
+ĺ 03A
+Ļ 03B
+ļ 03C
+Ľ 03D
+ľ 03E
+Ŀ 03F
+ŀ 040
+Ł 041
+ł 042
+Ń 043
+ń 044
+Ņ 045
+ņ 046
+Ň 047
+ň 048
+ŉ 049
+Ŋ 04A
+ŋ 04B
+Ō 04C
+ō 04D
+Ŏ 04E
+ŏ 04F
+Ő 050
+ő 051
+Œ 052 ammuttava 00
+œ 053
+Ŕ 054
+ŕ 055
+Ŗ 056 piikki
+ŗ 057 ammuttava 09
+Ř 058 pommitettava 00
+ř 059
+Ś 05A
+ś 05B
+Ŝ 05C
+ŝ 05D
+Ş 05E
+ş 05F
+Š 060
+š 061
+Ţ 062
+ţ 063
+Ť 064
+ť 065
+Ŧ 066
+ŧ 067
+Ũ 068
+ũ 069
+Ū 06A
+ū 06B
+Ŭ 06C
+ŭ 06D
+Ů 06E
+ů 06F
+Ű 070
+ű 071
+Ų 072
+ų 073
+Ŵ 074
+ŵ 075
+Ŷ 076
+ŷ 077
+Ÿ 078
+Ź 079
+ź 07A
+Ż 07B
+ż 07C
+Ž 07D
+ž 07E
+ſ 07F
+ƀ 080
+Ɓ 081 kiintea
+Ƃ 082
+ƃ 083
+Ƅ 084
+ƅ 085
+Ɔ 086
+Ƈ 087
+ƈ 088
+Ɖ 089
+Ɗ 08A
+Ƌ 08B
+ƌ 08C
+ƍ 08D
+Ǝ 08E
+Ə 08F
+Ɛ 090
+Ƒ 091
+ƒ 092
+Ɠ 093
+Ɣ 094
+ƕ 095
+Ɩ 096
+Ɨ 097
+Ƙ 098
+ƙ 099
+ƚ 09A
+ƛ 09B tartunta 00
+Ɯ 09C piikki
+Ɲ 09D
+ƞ 09E
+Ɵ 09F ammuttava 0B
+Ơ 0A0
+ơ 0A1
+Ƣ 0A2
+ƣ 0A3
+Ƥ 0A4
+ƥ 0A5
+Ʀ 0A6
+Ƨ 0A7
+ƨ 0A8
+Ʃ 0A9
+ƪ 0AA
+ƫ 0AB
+Ƭ 0AC
+ƭ 0AD
+Ʈ 0AE
+Ư 0AF
+ư 0B0
+Ʊ 0B1
+Ʋ 0B2
+Ƴ 0B3
+ƴ 0B4
+Ƶ 0B5
+ƶ 0B6 murtuva 0F
+Ʒ 0B7 tartunta 01
+Ƹ 0B8
+ƹ 0B9
+ƺ 0BA
+Ƽ 0BB
+ƽ 0BC murtuva 00
+ƾ 0BD
+ƿ 0BE
+Ǆ 0BF
+ǆ 0C0
+Ǉ 0C1
+ǉ 0C2
+Ǌ 0C3
+ǌ 0C4
+Ǎ 0C5
+ǎ 0C6
+Ǐ 0C7
+ǐ 0C8
+Ǒ 0C9
+ǒ 0CA
+Ǔ 0CB
+ǔ 0CC
+Ǖ 0CD
+ǖ 0CE
+Ǘ 0CF
+ǘ 0D0
+Ǚ 0D1
+ǚ 0D2
+Ǜ 0D3
+ǜ 0D4
+ǝ 0D5
+Ǟ 0D6
+ǟ 0D7
+Ǡ 0D8
+ǡ 0D9
+Ǣ 0DA
+ǣ 0DB
+Ǥ 0DC
+ǥ 0DD
+Ǧ 0DE
+ǧ 0DF
+Ǩ 0E0
+ǩ 0E1
+Ǫ 0E2
+ǫ 0E3
+Ǭ 0E4
+ǭ 0E5
+Ǯ 0E6
+ǯ 0E7
+ǰ 0E8
+Ǳ 0E9
+ǳ 0EA
+Ǵ 0EB
+ǵ 0EC
+Ƕ 0ED
+Ƿ 0EE
+Ǹ 0EF
+ǹ 0F0
+Ǻ 0F1
+ǻ 0F2
+Ǽ 0F3
+ǽ 0F4
+Ǿ 0F5
+ǿ 0F6
+Ȁ 0F7
+ȁ 0F8
+Ȃ 0F9
+ȃ 0FA
+Ȅ 0FB
+ȅ 0FC
+Ȇ 0FD
+ȇ 0FE
+Ȉ 0FF
+# Laataston omat laatat (100–3FF)
+ȉ 100 kiintea
+Ȋ 101 kiintea
+ȋ 102 kiintea
+Ȍ 103 kiintea
+ȍ 104 kiintea
+Ȏ 105 kiintea
+ȏ 106 kiintea
+Ȑ 107 kiintea
+ȑ 108 kiintea
+Ȓ 109 kiintea
+ȓ 10A kiintea
+Ȕ 10B kiintea
+ȕ 10C kiintea
+Ȗ 10D kiintea
+ȗ 10E kiintea
+Ș 10F kiintea
+ș 110 kiintea
+Ț 111 kiintea
+ț 112 kiintea
+Ȝ 113 kiintea
+ȝ 114 kiintea
+Ȟ 115 kiintea
+ȟ 116 kiintea
+Ƞ 117 kiintea
+ȡ 118 kiintea
+Ȣ 119 kiintea
+ȣ 11A kiintea
+Ȥ 11B kiintea
+ȥ 11C kiintea
+Ȧ 11D kiintea
+ȧ 11E kiintea
+Ȩ 11F kiintea
+ȩ 120 kiintea
+Ȫ 121 kiintea
+ȫ 122 kiintea
+Ȭ 123 kiintea
+ȭ 124 kiintea
+Ȯ 125 kiintea
+ȯ 126 kiintea
+Ȱ 127 kiintea
+ȱ 128 kiintea
+Ȳ 129 kiintea
+ȳ 12A kiintea
+ȴ 12B kiintea
+ȵ 12C kiintea
+ȶ 12D kiintea
+ȷ 12E kiintea
+ȸ 12F kiintea
+ȹ 130 kiintea
+Ⱥ 131 kiintea
+Ȼ 132 kiintea
+ȼ 133 kiintea
+Ƚ 134 kiintea
+Ⱦ 135 kiintea
+ȿ 136 kiintea
+ɀ 137 kiintea
+Ɂ 138 kiintea
+ɂ 139 kiintea
+Ƀ 13A kiintea
+Ʉ 13B kiintea
+Ʌ 13C kiintea
+Ɇ 13D kiintea
+ɇ 13E kiintea
+Ɉ 13F kiintea
+ɉ 140 kiintea
+Ɋ 141 kiintea
+ɋ 142 kiintea
+Ɍ 143 kiintea
+ɍ 144 kiintea
+Ɏ 145 kiintea
+ɏ 146 kiintea
+Ͱ 147 kiintea
+ͱ 148 kiintea
+Ͳ 149 kiintea
+ͳ 14A kiintea
+Ͷ 14B kiintea
+ͷ 14C kiintea
+ͻ 14D kiintea
+ͼ 14E kiintea
+ͽ 14F kiintea
+Ϳ 150 kiintea
+Ά 151 kiintea
+Έ 152 kiintea
+Ή 153 kiintea
+Ί 154 kiintea
+Ό 155 kiintea
+Ύ 156 kiintea
+Ώ 157 kiintea
+ΐ 158 kiintea
+Α 159 kiintea
+Β 15A kiintea
+Γ 15B kiintea
+Δ 15C kiintea
+Ε 15D kiintea
+Ζ 15E kiintea
+Η 15F kiintea
+Θ 160 kiintea
+Ι 161 kiintea
+Κ 162 kiintea
+Λ 163 kiintea
+Μ 164 kiintea
+Ν 165 kiintea
+Ξ 166 kiintea
+Ο 167 kiintea
+Π 168 kiintea
+Ρ 169 kiintea
+Σ 16A kiintea
+Τ 16B kiintea
+Υ 16C kiintea
+Φ 16D kiintea
+Χ 16E kiintea
+Ψ 16F kiintea
+Ω 170 kiintea
+Ϊ 171 kiintea
+Ϋ 172 kiintea
+ά 173 kiintea
+έ 174 kiintea
+ή 175 kiintea
+ί 176 kiintea
+ΰ 177 kiintea
+α 178 kiintea
+β 179 kiintea
+γ 17A kiintea
+δ 17B kiintea
+ε 17C kiintea
+ζ 17D kiintea
+η 17E kiintea
+θ 17F kiintea
+ι 180 kiintea
+κ 181 kiintea
+λ 182 kiintea
+μ 183 kiintea
+ν 184 kiintea
+ξ 185 kiintea
+ο 186 kiintea
+π 187 kiintea
+ρ 188 kiintea
+ς 189 kiintea
+σ 18A kiintea
+τ 18B kiintea
+υ 18C kiintea
+φ 18D kiintea
+χ 18E kiintea
+ψ 18F kiintea
+ω 190 kiintea
+ϊ 191 kiintea
+ϋ 192 kiintea
+ό 193 kiintea
+ύ 194 kiintea
+ώ 195 kiintea
+Ϗ 196 kiintea
+ϐ 197 kiintea
+ϑ 198 kiintea
+ϒ 199 kiintea
+ϓ 19A kiintea
+ϔ 19B kiintea
+ϕ 19C kiintea
+ϖ 19D kiintea
+ϗ 19E kiintea
+Ϙ 19F kiintea
+ϙ 1A0 kiintea
+Ϛ 1A1 kiintea
+ϛ 1A2 kiintea
+Ϝ 1A3 kiintea
+ϝ 1A4 kiintea
+Ϟ 1A5 kiintea
+ϟ 1A6 kiintea
+Ϡ 1A7 kiintea
+ϡ 1A8 kiintea
+Ϣ 1A9 kiintea
+ϣ 1AA kiintea
+Ϥ 1AB kiintea
+ϥ 1AC kiintea
+Ϧ 1AD kiintea
+ϧ 1AE kiintea
+Ϩ 1AF kiintea
+ϩ 1B0 kiintea
+Ϫ 1B1 kiintea
+ϫ 1B2 kiintea
+Ϭ 1B3 kiintea
+ϭ 1B4 kiintea
+Ϯ 1B5 kiintea
+ϯ 1B6 kiintea
+ϰ 1B7 kiintea
+ϱ 1B8 kiintea
+ϲ 1B9 kiintea
+ϳ 1BA kiintea
+ϴ 1BB kiintea
+ϵ 1BC kiintea
+Ϸ 1BD kiintea
+ϸ 1BE kiintea
+Ϲ 1BF kiintea
+Ϻ 1C0 kiintea
+ϻ 1C1 kiintea
+ϼ 1C2 kiintea
+Ͻ 1C3 kiintea
+Ͼ 1C4 kiintea
+Ͽ 1C5 kiintea
+Ѐ 1C6 kiintea
+Ё 1C7 kiintea
+Ђ 1C8 kiintea
+Ѓ 1C9 kiintea
+Є 1CA kiintea
+Ѕ 1CB kiintea
+І 1CC kiintea
+Ї 1CD kiintea
+Ј 1CE kiintea
+Љ 1CF kiintea
+Њ 1D0 kiintea
+Ћ 1D1 kiintea
+Ќ 1D2 kiintea
+Ѝ 1D3 kiintea
+Ў 1D4 kiintea
+Џ 1D5 kiintea
+А 1D6 kiintea
+Б 1D7 kiintea
+В 1D8 kiintea
+Г 1D9 kiintea
+Д 1DA kiintea
+Е 1DB kiintea
+Ж 1DC kiintea
+З 1DD kiintea
+И 1DE kiintea
+Й 1DF kiintea
+К 1E0 kiintea
+Л 1E1 kiintea
+М 1E2 kiintea
+Н 1E3 kiintea
+О 1E4 kiintea
+П 1E5 kiintea
+Р 1E6 kiintea
+С 1E7 kiintea
+Т 1E8 kiintea
+У 1E9 kiintea
+Ф 1EA kiintea
+Х 1EB kiintea
+Ц 1EC kiintea
+Ч 1ED kiintea
+Ш 1EE kiintea
+Щ 1EF kiintea
+Ъ 1F0 kiintea
+Ы 1F1 kiintea
+Ь 1F2 kiintea
+Э 1F3 kiintea
+Ю 1F4 kiintea
+Я 1F5 kiintea
+а 1F6 kiintea
+б 1F7 kiintea
+в 1F8 kiintea
+г 1F9 kiintea
+д 1FA kiintea
+е 1FB kiintea
+ж 1FC kiintea
+з 1FD kiintea
+и 1FE kiintea
+й 1FF kiintea
+к 200 kiintea
+л 201 kiintea
+м 202 kiintea
+н 203 kiintea
+о 204 kiintea
+п 205 kiintea
+р 206 kiintea
+с 207 kiintea
+т 208 kiintea
+у 209 kiintea
+ф 20A kiintea
+х 20B kiintea
+ц 20C kiintea
+ч 20D kiintea
+ш 20E kiintea
+щ 20F kiintea
+ъ 210 kiintea
+ы 211 kiintea
+ь 212 kiintea
+э 213 kiintea
+ю 214 kiintea
+я 215 kiintea
+ѐ 216 kiintea
+ё 217 kiintea
+ђ 218 kiintea
+ѓ 219 kiintea
+є 21A kiintea
+ѕ 21B kiintea
+і 21C kiintea
+ї 21D kiintea
+ј 21E kiintea
+љ 21F kiintea
+њ 220 kiintea
+ћ 221 kiintea
+ќ 222 kiintea
+ѝ 223 kiintea
+ў 224 kiintea
+џ 225 kiintea
+Ѡ 226 kiintea
+ѡ 227 kiintea
+Ѣ 228 kiintea
+ѣ 229 kiintea
+Ѥ 22A kiintea
+ѥ 22B kiintea
+Ѧ 22C kiintea
+ѧ 22D kiintea
+Ѩ 22E kiintea
+ѩ 22F kiintea
+Ѫ 230 kiintea
+ѫ 231 kiintea
+Ѭ 232 kiintea
+ѭ 233 kiintea
+Ѯ 234 kiintea
+ѯ 235 kiintea
+Ѱ 236 kiintea
+ѱ 237 kiintea
+Ѳ 238 kiintea
+ѳ 239 kiintea
+Ѵ 23A kiintea
+ѵ 23B kiintea
+Ѷ 23C kiintea
+ѷ 23D kiintea
+Ѹ 23E kiintea
+ѹ 23F kiintea
+Ѻ 240 kiintea
+ѻ 241 kiintea
+Ѽ 242 kiintea
+ѽ 243 kiintea
+Ѿ 244 kiintea
+ѿ 245 kiintea
+Ҁ 246 kiintea
+ҁ 247 kiintea
+Ҋ 248 kiintea
+ҋ 249 kiintea
+Ҍ 24A kiintea
+ҍ 24B kiintea
+Ҏ 24C kiintea
+ҏ 24D kiintea
+Ґ 24E kiintea
+ґ 24F kiintea
+Ғ 250 kiintea
+ғ 251 kiintea
+Ҕ 252 kiintea
+ҕ 253 kiintea
+Җ 254 kiintea
+җ 255 kiintea
+Ҙ 256 kiintea
+ҙ 257 kiintea
+Қ 258 kiintea
+қ 259 kiintea
+Ҝ 25A kiintea
+ҝ 25B kiintea
+Ҟ 25C kiintea
+ҟ 25D kiintea
+Ҡ 25E kiintea
+ҡ 25F kiintea
+Ң 260 kiintea
+ң 261 kiintea
+Ҥ 262 kiintea
+ҥ 263 kiintea
+Ҧ 264 kiintea
+ҧ 265 kiintea
+Ҩ 266 kiintea
+ҩ 267 kiintea
+Ҫ 268 kiintea
+ҫ 269 kiintea
+Ҭ 26A kiintea
+ҭ 26B kiintea
+Ү 26C kiintea
+ү 26D kiintea
+Ұ 26E kiintea
+ұ 26F kiintea
+Ҳ 270 kiintea
+ҳ 271 kiintea
+Ҵ 272 kiintea
+ҵ 273 kiintea
+Ҷ 274 kiintea
+ҷ 275 kiintea
+Ҹ 276 kiintea
+ҹ 277 kiintea
+Һ 278 kiintea
+һ 279 kiintea
+Ҽ 27A kiintea
+ҽ 27B kiintea
+Ҿ 27C kiintea
+ҿ 27D kiintea
+Ӏ 27E kiintea
+Ӂ 27F kiintea
+ӂ 280 kiintea
+Ӄ 281 kiintea
+ӄ 282 kiintea
+Ӆ 283 kiintea
+ӆ 284 kiintea
+Ӈ 285 kiintea
+ӈ 286 kiintea
+Ӊ 287 kiintea
+ӊ 288 kiintea
+Ӌ 289 kiintea
+ӌ 28A kiintea
+Ӎ 28B kiintea
+ӎ 28C kiintea
+ӏ 28D kiintea
+Ӑ 28E kiintea
+ӑ 28F kiintea
+Ӓ 290 kiintea
+ӓ 291 kiintea
+Ӕ 292 kiintea
+ӕ 293 kiintea
+Ӗ 294 kiintea
+ӗ 295 kiintea
+Ә 296 kiintea
+ә 297 kiintea
+Ӛ 298 kiintea
+ӛ 299 kiintea
+Ӝ 29A kiintea
+ӝ 29B kiintea
+Ӟ 29C kiintea
+ӟ 29D kiintea
+Ӡ 29E kiintea
+ӡ 29F kiintea
+Ӣ 2A0 kiintea
+ӣ 2A1 kiintea
+Ӥ 2A2 kiintea
+ӥ 2A3 kiintea
+Ӧ 2A4 kiintea
+ӧ 2A5 kiintea
+Ө 2A6 kiintea
+ө 2A7 kiintea
+Ӫ 2A8 kiintea
+ӫ 2A9 kiintea
+Ӭ 2AA kiintea
+ӭ 2AB kiintea
+Ӯ 2AC kiintea
+ӯ 2AD kiintea
+Ӱ 2AE kiintea
+ӱ 2AF kiintea
+Ӳ 2B0 kiintea
+ӳ 2B1 kiintea
+Ӵ 2B2 kiintea
+ӵ 2B3 kiintea
+Ӷ 2B4 kiintea
+ӷ 2B5 kiintea
+Ӹ 2B6 kiintea
+ӹ 2B7 kiintea
+Ӻ 2B8 kiintea
+ӻ 2B9 kiintea
+Ӽ 2BA kiintea
+ӽ 2BB
+Ӿ 2BC
+ӿ 2BD kiintea
+Ԁ 2BE kiintea
+ԁ 2BF kiintea
+Ԃ 2C0
+ԃ 2C1
+Ԅ 2C2 kiintea
+ԅ 2C3 kiintea
+Ԇ 2C4 kiintea
+ԇ 2C5 kiintea
+Ԉ 2C6 kiintea
+ԉ 2C7 kiintea
+Ԋ 2C8 kiintea
+ԋ 2C9 kiintea
+Ԍ 2CA kiintea
+ԍ 2CB kiintea
+Ԏ 2CC kiintea
+ԏ 2CD kiintea
+Ԑ 2CE kiintea
+ԑ 2CF kiintea
+Ԓ 2D0 kiintea
+ԓ 2D1 kiintea
+Ԕ 2D2 kiintea
+ԕ 2D3 kiintea
+Ԗ 2D4 kiintea
+ԗ 2D5 kiintea
+Ԙ 2D6 kiintea
+ԙ 2D7 kiintea
+Ԛ 2D8
+ԛ 2D9 kiintea
+Ԝ 2DA kiintea
+ԝ 2DB
+Ԟ 2DC kiintea
+ԟ 2DD kiintea
+Ԡ 2DE kiintea
+ԡ 2DF kiintea
+Ԣ 2E0 kiintea
+ԣ 2E1 kiintea
+Ԥ 2E2 kiintea
+ԥ 2E3 kiintea
+Ԧ 2E4 kiintea
+ԧ 2E5 kiintea
+Ԩ 2E6 kiintea
+ԩ 2E7 kiintea
+Ԫ 2E8 kiintea
+ԫ 2E9 kiintea
+Ԭ 2EA kiintea
+ԭ 2EB kiintea
+Ԯ 2EC kiintea
+ԯ 2ED kiintea
+Ա 2EE kiintea
+Բ 2EF kiintea
+Գ 2F0 kiintea
+Դ 2F1 kiintea
+Ե 2F2 kiintea
+Զ 2F3 kiintea
+Է 2F4 kiintea
+Ը 2F5 kiintea
+Թ 2F6 kiintea
+Ժ 2F7 kiintea
+Ի 2F8 kiintea
+Լ 2F9 kiintea
+Խ 2FA kiintea
+Ծ 2FB kiintea
+Կ 2FC kiintea
+Հ 2FD kiintea
+Ձ 2FE kiintea
+Ղ 2FF kiintea
+Ճ 300
+Մ 301
+Յ 302 kiintea
+Ն 303 kiintea
+Շ 304 kiintea
+Ո 305 kiintea
+Չ 306 kiintea
+Պ 307 kiintea
+Ջ 308 kiintea
+Ռ 309 kiintea
+Ս 30A kiintea
+Վ 30B kiintea
+Տ 30C kiintea
+Ր 30D kiintea
+Ց 30E kiintea
+Ւ 30F kiintea
+Փ 310 kiintea
+Ք 311 kiintea
+Օ 312 kiintea
+Ֆ 313 kiintea
+ՠ 314 kiintea
+ա 315 kiintea
+բ 316 kiintea
+գ 317 kiintea
+դ 318 kiintea
+ե 319 kiintea
+զ 31A kiintea
+է 31B kiintea
+ը 31C kiintea
+թ 31D kiintea
+ժ 31E kiintea
+ի 31F kiintea
+լ 320 kiintea
+խ 321 kiintea
+ծ 322 kiintea
+կ 323 kiintea
+հ 324 kiintea
+ձ 325 kiintea
+ղ 326 kiintea
+ճ 327 kiintea
+մ 328 kiintea
+յ 329 kiintea
+ն 32A kiintea
+շ 32B kiintea
+ո 32C kiintea
+չ 32D kiintea
+պ 32E kiintea
+ջ 32F kiintea
+ռ 330 kiintea
+ս 331 kiintea
+վ 332 kiintea
+տ 333 kiintea
+ր 334 kiintea
+ց 335 kiintea
+ւ 336 kiintea
+փ 337 kiintea
+ք 338 kiintea
+օ 339 kiintea
+ֆ 33A kiintea
+և 33B kiintea
+ֈ 33C kiintea
+Ḁ 33D kiintea
+ḁ 33E kiintea
+Ḃ 33F kiintea
+ḃ 340 kiintea
+Ḅ 341 kiintea
+ḅ 342 kiintea
+Ḇ 343 kiintea
+ḇ 344 kiintea
+Ḉ 345 kiintea
+ḉ 346 kiintea
+Ḋ 347 kiintea
+ḋ 348 kiintea
+Ḍ 349 kiintea
+ḍ 34A kiintea
+Ḏ 34B kiintea
+ḏ 34C kiintea
+Ḑ 34D kiintea
+ḑ 34E kiintea
+Ḓ 34F kiintea
+ḓ 350 kiintea
+Ḕ 351 kiintea
+ḕ 352 kiintea
+Ḗ 353 kiintea
+ḗ 354 kiintea
+Ḙ 355 kiintea
+ḙ 356 kiintea
+Ḛ 357 kiintea
+ḛ 358 kiintea
+Ḝ 359 kiintea
+ḝ 35A kiintea
+Ḟ 35B kiintea
+ḟ 35C kiintea
+Ḡ 35D kiintea
+ḡ 35E kiintea
+Ḣ 35F kiintea
+ḣ 360 kiintea
+Ḥ 361 kiintea
+ḥ 362 kiintea
+Ḧ 363 kiintea
+ḧ 364 kiintea
+Ḩ 365 kiintea
+ḩ 366 kiintea
+Ḫ 367 kiintea
+ḫ 368 kiintea
+Ḭ 369 kiintea
+ḭ 36A kiintea
+Ḯ 36B kiintea
+ḯ 36C kiintea
+Ḱ 36D kiintea
+ḱ 36E kiintea
+Ḳ 36F kiintea
+ḳ 370 kiintea
+Ḵ 371 kiintea
+ḵ 372 kiintea
+Ḷ 373 kiintea
+ḷ 374 kiintea
+Ḹ 375 kiintea
+ḹ 376 kiintea
+Ḻ 377 kiintea
+ḻ 378 kiintea
+Ḽ 379 kiintea
+ḽ 37A kiintea
+Ḿ 37B kiintea
+ḿ 37C kiintea
+Ṁ 37D kiintea
+ṁ 37E kiintea
+Ṃ 37F kiintea
+ṃ 380 kiintea
+Ṅ 381 kiintea
+ṅ 382 kiintea
+Ṇ 383 kiintea
+ṇ 384 kiintea
+Ṉ 385 kiintea
+ṉ 386 kiintea
+Ṋ 387 kiintea
+ṋ 388 kiintea
+Ṍ 389 kiintea
+ṍ 38A kiintea
+Ṏ 38B kiintea
+ṏ 38C kiintea
+Ṑ 38D kiintea
+ṑ 38E kiintea
+Ṓ 38F kiintea
+ṓ 390 kiintea
+Ṕ 391 kiintea
+ṕ 392 kiintea
+Ṗ 393 kiintea
+ṗ 394 kiintea
+Ṙ 395 kiintea
+ṙ 396 kiintea
+Ṛ 397 kiintea
+ṛ 398 kiintea
+Ṝ 399 kiintea
+ṝ 39A kiintea
+Ṟ 39B kiintea
+ṟ 39C kiintea
+Ṡ 39D kiintea
+ṡ 39E kiintea
+Ṣ 39F kiintea
+ṣ 3A0 kiintea
+Ṥ 3A1 kiintea
+ṥ 3A2 kiintea
+Ṧ 3A3 kiintea
+ṧ 3A4 kiintea
+Ṩ 3A5 kiintea
+ṩ 3A6 kiintea
+Ṫ 3A7 kiintea
+ṫ 3A8 kiintea
+Ṭ 3A9 kiintea
+ṭ 3AA kiintea
+Ṯ 3AB kiintea
+ṯ 3AC kiintea
+Ṱ 3AD kiintea
+ṱ 3AE kiintea
+Ṳ 3AF kiintea
+ṳ 3B0 kiintea
+Ṵ 3B1 kiintea
+ṵ 3B2 kiintea
+Ṷ 3B3 kiintea
+ṷ 3B4 kiintea
+Ṹ 3B5 kiintea
+ṹ 3B6 kiintea
+Ṻ 3B7 kiintea
+ṻ 3B8 kiintea
+Ṽ 3B9 kiintea
+ṽ 3BA kiintea
+Ṿ 3BB kiintea
+ṿ 3BC kiintea
+Ẁ 3BD kiintea
+ẁ 3BE kiintea
+Ẃ 3BF kiintea
+ẃ 3C0
+Ẅ 3C1
+ẅ 3C2
+Ẇ 3C3
+ẇ 3C4 kiintea
+Ẉ 3C5 kiintea
+ẉ 3C6 kiintea
+Ẋ 3C7 kiintea
+ẋ 3C8 kiintea
+Ẍ 3C9 kiintea
+ẍ 3CA kiintea
+Ẏ 3CB kiintea
+ẏ 3CC kiintea
+Ẑ 3CD kiintea
+ẑ 3CE kiintea
+Ẓ 3CF kiintea
+ẓ 3D0 kiintea
+Ẕ 3D1 kiintea
+ẕ 3D2 kiintea
+ẖ 3D3 kiintea
+ẗ 3D4 kiintea
+ẘ 3D5 kiintea
+ẙ 3D6 kiintea
+ẚ 3D7 kiintea
+ẛ 3D8 kiintea
+ẜ 3D9 kiintea
+ẝ 3DA kiintea
+ẞ 3DB kiintea
+ẟ 3DC kiintea
+Ạ 3DD kiintea
+ạ 3DE kiintea
+Ả 3DF kiintea
+ả 3E0
+Ấ 3E1
+ấ 3E2
+Ầ 3E3
+ầ 3E4 kiintea
+Ẩ 3E5 kiintea
+ẩ 3E6 kiintea
+Ẫ 3E7 kiintea
+ẫ 3E8 kiintea
+Ậ 3E9 kiintea
+ậ 3EA kiintea
+Ắ 3EB kiintea
+ắ 3EC kiintea
+Ằ 3ED kiintea
+ằ 3EE kiintea
+Ẳ 3EF kiintea
+ẳ 3F0 kiintea
+Ẵ 3F1 kiintea
+ẵ 3F2 kiintea
+Ặ 3F3 kiintea
+ặ 3F4 kiintea
+Ẹ 3F5 kiintea
+ẹ 3F6 kiintea
+Ẻ 3F7 kiintea
+ẻ 3F8 kiintea
+Ẽ 3F9 kiintea
+ẽ 3FA kiintea
+Ế 3FB kiintea
+ế 3FC kiintea
+Ề 3FD kiintea
+ề 3FE kiintea
+Ể 3FF kiintea
+
+[leimat]
+chozo:
+. 45 46
+64 65 66
+47 48 49
+chozo_seisoo:
+. 45/kiintea 46/kiintea
+64/kiintea 65/kiintea 66/kiintea
+47/kiintea 48/kiintea 49/kiintea
+pallo:
+74

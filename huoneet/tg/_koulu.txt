@@ -6,6 +6,7 @@
 #   jade, pylväs                lähtöviiva ja maali
 #   valkoiset piikit ja laava   vaara
 # Tausta on aina tumma ja sininen.
+merkisto _laatasto_A.txt
 
 # Paletti, ensimmäinen väri, värit RRGGBB
 [paletti]

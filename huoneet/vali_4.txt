@@ -1,4 +1,5 @@
 # Välihuone 4, ennen Phantoonia: hylyn käytävä, jonka valot sammuvat yksi kerrallaan.
+merkisto _laatasto_4.txt
 koko 2 2
 laatasto 4
 varjo 28 26

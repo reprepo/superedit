@@ -1,4 +1,5 @@
 # Välihuone 3, ennen Crocomirea: romahtanut silta, ja sen alla ritilän takana hehkuu happo.
+merkisto _laatasto_9.txt
 koko 2 2
 laatasto 9
 varjo 26 10
